@@ -1,0 +1,55 @@
+<Window x:Class="CenterManagmentSystem.Views.SetupWizardView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:CenterManagmentSystem.ViewModels"
+        xmlns:generic="clr-namespace:CenterManagmentSystem.Generic"
+        mc:Ignorable="d"
+        Title="إعداد النظام لأول مرة" Height="450" Width="400"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        FlowDirection="RightToLeft" Background="#ECF0F1">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/> 
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="مرحباً بك في نظام إدارة المركز" FontSize="22" FontWeight="Bold" Margin="0,0,0,10" Foreground="#2C3E50" HorizontalAlignment="Center"/>
+        <TextBlock Text="يرجى إدخال البيانات الأساسية للبدء" Grid.Row="1" FontSize="14" Foreground="#7F8C8D" Margin="0,0,0,20" HorizontalAlignment="Center"/>
+
+        <Border Grid.Row="2" Background="White" CornerRadius="5" Padding="15">
+            <StackPanel>
+                <StackPanel Margin="0,0,0,15">
+                    <TextBlock Text="اسم السنتر / الفرع الرئيسي" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                    <TextBox Text="{Binding CenterName}" Padding="8" BorderThickness="1" BorderBrush="#BDC3C7"/>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,0,15">
+                    <TextBlock Text="اسم مستخدم المدير (Admin)" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                    <TextBox Text="{Binding AdminUsername}" Padding="8" BorderThickness="1" BorderBrush="#BDC3C7"/>
+                </StackPanel>
+
+                <StackPanel>
+                    <TextBlock Text="كلمة المرور" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                    <PasswordBox Padding="8" BorderThickness="1" BorderBrush="#BDC3C7"
+                                 generic:PasswordBoxBinding.BindPassword="True"
+                                 generic:PasswordBoxBinding.BoundPassword="{Binding AdminPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                    <!-- Use PasswordBox in real app, binding via behavior. For simplicity in this demo, TextBox -->
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <ProgressBar Grid.Row="4" IsIndeterminate="True" Height="5" VerticalAlignment="Center"
+                     Visibility="{Binding IsBusy, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+        <Button Grid.Row="5" Command="{Binding FinishSetupCommand}" Content="إنهاء الإعداد وبدء التشغيل" 
+                Padding="15,10" Background="#27AE60" Foreground="White" FontWeight="Bold" FontSize="14"
+                IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBooleanToVisibilityConverter}}"/>
+    </Grid>
+</Window>

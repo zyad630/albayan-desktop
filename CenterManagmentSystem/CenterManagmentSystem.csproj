@@ -1,0 +1,86 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>AlBayanTrainingSystem</AssemblyName>
+    <Product>مركز البيان للتدريب</Product>
+    <Title>مركز البيان للتدريب</Title>
+    <ApplicationIcon>Assets\Images\WhatsApp-Image-2026-01-20-at-12.54.19-AM.ico</ApplicationIcon>
+    
+    <!-- FIX: Prevent Duplicate Attribute Errors in WPF Publish -->
+    <GenerateAssemblyProductAttribute>false</GenerateAssemblyProductAttribute>
+    <GenerateAssemblyTitleAttribute>false</GenerateAssemblyTitleAttribute>
+    <GenerateAssemblyVersionAttribute>false</GenerateAssemblyVersionAttribute>
+    <GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
+    <GenerateAssemblyConfigurationAttribute>false</GenerateAssemblyConfigurationAttribute>
+
+    <StartupObject>CenterManagmentSystem.Program</StartupObject>
+
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin\**;bin2\**;obj\**;obj2\**;obj_debug\**;AlBayan_Release\**;AlBayan_System_Package\**;Delivery_Build\**</DefaultItemExcludes>
+    <BaseIntermediateOutputPath Condition="'$(Configuration)' == 'Debug'">obj_debug\</BaseIntermediateOutputPath>
+  </PropertyGroup>
+
+
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <PublishReadyToRun>false</PublishReadyToRun>
+    <PublishTrimmed>false</PublishTrimmed>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
+    <PackageReference Include="ClosedXML" Version="0.105.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
+    <PackageReference Include="DocumentFormat.OpenXml" Version="3.4.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="8.0.0" />
+    <PackageReference Include="Serilog" Version="4.3.0" />
+    <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+    <PackageReference Include="Velopack" Version="1.1.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Exclude publish/output folders from compilation to prevent duplicate symbol errors -->
+    <Compile Remove="AlBayan_Release\**;AlBayan_System_Package\**;FinalRelease\**;Publish\**;Output\**;FinalRelease挑战\**;obj_deploy\**;bin_deploy\**;AlBayanSystem_*\**;Final_Fix\**;Final_App\**;Delivery\**;Delivery_Folder\**;Final_Package_AlBayan\**;bin\**;bin2\**;obj\**;obj2\**;obj_debug\**;Delivery_Build\**" />
+    <EmbeddedResource Remove="AlBayan_Release\**;AlBayan_System_Package\**;FinalRelease\**;Publish\**;Output\**;FinalRelease挑战\**;obj_deploy\**;bin_deploy\**;AlBayanSystem_*\**;Final_Fix\**;Final_App\**;Delivery\**;Delivery_Folder\**;Final_Package_AlBayan\**;bin\**;bin2\**;obj\**;obj2\**;obj_debug\**;Delivery_Build\**" />
+    <None Remove="AlBayan_Release\**;AlBayan_System_Package\**;FinalRelease\**;Publish\**;Output\**;FinalRelease挑战\**;obj_deploy\**;bin_deploy\**;AlBayanSystem_*\**;Final_Fix\**;Final_App\**;Delivery\**;Delivery_Folder\**;Final_Package_AlBayan\**;bin\**;bin2\**;obj\**;obj2\**;obj_debug\**;Delivery_Build\**" />
+    <Page Remove="AlBayan_Release\**;AlBayan_Release\**;AlBayan_System_Package\**;FinalRelease\**;Publish\**;Output\**;FinalRelease挑战\**;obj_deploy\**;bin_deploy\**;AlBayanSystem_*\**;Final_Fix\**;Final_App\**;Delivery\**;Delivery_Folder\**;Final_Package_AlBayan\**;bin\**;bin2\**;obj\**;obj2\**;obj_debug\**;Delivery_Build\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Ensure EF Core Migrations are included in publish output -->
+    <None Include="Data\Migrations\**\*.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <Content Include="Data\Migrations\**\*.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Use wildcards to ensure all templates and data files are copied regardless of filename encoding -->
+    <None Include="*.docx;*.xlsx">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

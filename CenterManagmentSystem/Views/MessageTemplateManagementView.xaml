@@ -1,0 +1,125 @@
+<UserControl x:Class="CenterManagmentSystem.Views.MessageTemplateManagementView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:viewModels="clr-namespace:CenterManagmentSystem.ViewModels"
+             xmlns:converters="clr-namespace:CenterManagmentSystem.Converters"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=viewModels:MessageTemplateManagementViewModel}"
+             Background="{DynamicResource PrimaryBackground}"
+             FlowDirection="RightToLeft">
+    
+    <UserControl.Resources>
+        <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
+        <converters:NotNullToVisibilityConverter x:Key="NotNullToVisibilityConverter"/>
+        
+        <Style x:Key="PlaceholderButtonStyle" TargetType="Button">
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Margin" Value="0,0,5,5"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Background" Value="#F1F5F9"/>
+            <Setter Property="BorderBrush" Value="#CBD5E0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}" 
+                                BorderThickness="1" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="300"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Template List -->
+        <Border Grid.Column="0" Background="White" CornerRadius="10" Padding="10" Margin="0,0,10,0">
+            <DockPanel>
+                <TextBlock Text="القوالب المتاحة" FontWeight="Bold" DockPanel.Dock="Top" Margin="0,0,0,10" Foreground="{DynamicResource AccentColor}"/>
+                
+                <ListBox ItemsSource="{Binding Templates}" 
+                          SelectedItem="{Binding SelectedTemplate}" 
+                          DisplayMemberPath="Alias" 
+                          BorderThickness="0"
+                          Background="Transparent">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="10"/>
+                            <Setter Property="Margin" Value="0,2"/>
+                            <Setter Property="Cursor" Value="Hand"/>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- Form/Editor Area -->
+        <Border Grid.Column="1" Background="White" CornerRadius="10">
+            <Grid>
+                <!-- Empty State -->
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" 
+                            Visibility="{Binding SelectedTemplate, Converter={StaticResource NullToVisibilityConverter}}">
+                    <TextBlock Text="📑" FontSize="50" HorizontalAlignment="Center" Foreground="#CBD5E0"/>
+                    <TextBlock Text="اختر قالباً للتعديل أو أضف جديداً" Foreground="#718096" Margin="0,10,0,0"/>
+                    <Button Content="إضافة قالب جديد (+)" Command="{Binding SelectNewTemplateCommand}" 
+                            Style="{DynamicResource ModernButtonStyle}" Margin="0,20,0,0" Padding="20,10" HorizontalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Edit/Add Form -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20"
+                            Visibility="{Binding DataContext.SelectedTemplate, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource NotNullToVisibilityConverter}}">
+                    <StackPanel DataContext="{Binding SelectedTemplate}">
+                        
+                        <TextBlock Text="تفاصيل القالب" FontSize="18" FontWeight="Bold" Margin="0,0,0,20" Foreground="{DynamicResource AccentColor}"/>
+                        
+                        <TextBlock Text="الاسم البرمجي (Meta Name):" Margin="0,0,0,5" Foreground="Gray"/>
+                        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,15" Padding="8"/>
+
+                        <TextBlock Text="الاسم المعروض (Alias):" Margin="0,0,0,5" Foreground="Gray"/>
+                        <TextBox Text="{Binding Alias, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,15" Padding="8"/>
+
+                        <TextBlock Text="محتوى الرسالة:" Margin="0,0,0,5" Foreground="Gray"/>
+                        <TextBox Text="{Binding Content, UpdateSourceTrigger=PropertyChanged}" Height="150" 
+                                 AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" Padding="8"
+                                 Background="#F9FAFB"/>
+                        
+                        <!-- Placeholder Toolbar -->
+                        <TextBlock Text="إدراج كلمات دلالية (اضغط للإضافة):" FontSize="11" FontWeight="SemiBold" Margin="0,10,0,5"/>
+                        <WrapPanel Margin="0,0,0,15">
+                            <Button Content="[اسم_الطالب]" Style="{StaticResource PlaceholderButtonStyle}" 
+                                    Command="{Binding DataContext.InsertPlaceholderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="[اسم_الطالب]"/>
+                            <Button Content="[اسم_الدورة]" Style="{StaticResource PlaceholderButtonStyle}" 
+                                    Command="{Binding DataContext.InsertPlaceholderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="[اسم_الدورة]"/>
+                            <Button Content="[المبلغ]" Style="{StaticResource PlaceholderButtonStyle}" 
+                                    Command="{Binding DataContext.InsertPlaceholderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="[المبلغ]"/>
+                            <Button Content="[رقم_القسط]" Style="{StaticResource PlaceholderButtonStyle}" 
+                                    Command="{Binding DataContext.InsertPlaceholderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="[رقم_القسط]"/>
+                            <Button Content="[تاريخ_الاستحقاق]" Style="{StaticResource PlaceholderButtonStyle}" 
+                                    Command="{Binding DataContext.InsertPlaceholderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="[تاريخ_الاستحقاق]"/>
+                            <Button Content="[التاريخ]" Style="{StaticResource PlaceholderButtonStyle}" 
+                                    Command="{Binding DataContext.InsertPlaceholderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="[التاريخ]"/>
+                        </WrapPanel>
+
+                        <UniformGrid Columns="2" Margin="0,10,0,0">
+                            <Button Content="حفظ / تحديث" Command="{Binding DataContext.UpdateTemplateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                    Style="{DynamicResource ModernButtonStyle}" Background="{DynamicResource SuccessBrush}" Margin="0,0,5,0" Height="40"/>
+                            
+                            <Button Content="حذف" Command="{Binding DataContext.DeleteTemplateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                    CommandParameter="{Binding}"
+                                    Style="{DynamicResource ModernButtonStyle}" Background="#DC2626" Margin="5,0,0,0" Height="40"/>
+                        </UniformGrid>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

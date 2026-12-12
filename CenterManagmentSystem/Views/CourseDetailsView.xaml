@@ -1,0 +1,392 @@
+<UserControl x:Class="CenterManagmentSystem.Views.CourseDetailsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:viewModels="clr-namespace:CenterManagmentSystem.ViewModels"
+             xmlns:converters="clr-namespace:CenterManagmentSystem.Converters"
+             mc:Ignorable="d" 
+             d:DataContext="{d:DesignInstance Type=viewModels:CourseDetailsViewModel}"
+             d:DesignHeight="600" d:DesignWidth="1000"
+             FlowDirection="RightToLeft">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <!-- Header -->
+        <Grid Grid.Row="0" Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Navigation and Archive -->
+            <StackPanel Orientation="Horizontal" Grid.Column="0">
+                 <Button Content="← رجوع" Command="{Binding RefreshCommand}" Style="{DynamicResource SecondaryButtonStyle}" Margin="0,0,15,0" Padding="15,8"/>
+                 <!-- Archived Badge -->
+                 <Border Background="#e74c3c" CornerRadius="4" Padding="8,4" Margin="0,0,10,0" Visibility="{Binding IsArchived, Converter={StaticResource BooleanToVisibilityConverter}}">
+                     <TextBlock Text="مؤرشفة (غير نشطة)" Foreground="White" FontWeight="Bold" FontSize="12"/>
+                 </Border>
+            </StackPanel>
+
+            <!-- Global Student Search -->
+            <Border Grid.Column="1" Background="#F9FAFB" CornerRadius="8" BorderBrush="#E5E7EB" BorderThickness="1" Padding="10,5" HorizontalAlignment="Stretch" Margin="0,0,15,0">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <TextBlock Text="بحث عام عن طالب:" VerticalAlignment="Center" Margin="5,0,10,0" Foreground="{DynamicResource SubText}" FontWeight="SemiBold"/>
+                    
+                    <!-- Filter ComboBox -->
+                    <ComboBox SelectedValue="{Binding SelectedSearchFilter}" SelectedValuePath="Tag" Width="100" Margin="0,0,5,0">
+                        <ComboBoxItem Content="الكل" Tag="{x:Static viewModels:StudentListViewModel+SearchFilterType.All}" IsSelected="True"/>
+                        <ComboBoxItem Content="الاسم" Tag="{x:Static viewModels:StudentListViewModel+SearchFilterType.Name}"/>
+                        <ComboBoxItem Content="الكود" Tag="{x:Static viewModels:StudentListViewModel+SearchFilterType.Code}"/>
+                        <ComboBoxItem Content="الرقم القومي" Tag="{x:Static viewModels:StudentListViewModel+SearchFilterType.NationalId}"/>
+                    </ComboBox>
+
+                    <!-- Search TextBox -->
+                    <StackPanel Orientation="Horizontal">
+                        <Grid>
+                            <TextBox x:Name="GlobalSearchBox" Text="{Binding GlobalSearchQuery, UpdateSourceTrigger=PropertyChanged}" 
+                                     Width="200" Padding="8,5" VerticalContentAlignment="Center"
+                                     Tag="ابحث بالاسم أو الكود..."/>
+                            
+                            <!-- Search Popup Results -->
+                            <Popup IsOpen="{Binding IsSearchPopupOpen}" PlacementTarget="{Binding ElementName=GlobalSearchBox}" 
+                                   StaysOpen="False" AllowsTransparency="True" PopupAnimation="Slide">
+                                <Border Background="White" BorderBrush="#D1D5DB" BorderThickness="1" CornerRadius="8" Width="350" Padding="5" Margin="0,2,0,0">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="10" Color="Black" Opacity="0.1" ShadowDepth="2"/>
+                                    </Border.Effect>
+                                    <ListBox ItemsSource="{Binding GlobalSearchResults}" BorderThickness="0" MaxHeight="400" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border BorderThickness="0,0,0,1" BorderBrush="#F3F4F6" Padding="12,10" Cursor="Hand" Background="Transparent">
+                                                    <Border.InputBindings>
+                                                        <MouseBinding MouseAction="LeftClick" 
+                                                                    Command="{Binding DataContext.SelectSearchResultCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                    CommandParameter="{Binding}"/>
+                                                    </Border.InputBindings>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel>
+                                                            <!-- Student Name and Code -->
+                                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                                                <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="15" Foreground="#111827"/>
+                                                                <Border Background="#F3F4F6" CornerRadius="4" Padding="6,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                                    <TextBlock Text="{Binding Code, StringFormat='#{0}'}" FontSize="11" Foreground="#6B7280" FontWeight="SemiBold"/>
+                                                                </Border>
+                                                            </StackPanel>
+
+                                                            <!-- Courses and Financial Summary -->
+                                                            <ItemsControl ItemsSource="{Binding Enrollments}">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <Grid Margin="0,2,0,0">
+                                                                            <Grid.ColumnDefinitions>
+                                                                                <ColumnDefinition Width="120"/> <!-- Course Name -->
+                                                                                <ColumnDefinition Width="Auto"/> <!-- Summary -->
+                                                                            </Grid.ColumnDefinitions>
+                                                                            
+                                                                            <TextBlock Text="{Binding Course.Name}" FontSize="12" Foreground="#4B5563" TextTrimming="CharacterEllipsis"/>
+                                                                            
+                                                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
+                                                                                <TextBlock Text="مسدد: " FontSize="11" Foreground="#9CA3AF"/>
+                                                                                <TextBlock Text="{Binding TotalPaid, StringFormat=N0}" FontSize="11" Foreground="#059669" FontWeight="Bold"/>
+                                                                                
+                                                                                <TextBlock Text=" | متبقي: " FontSize="11" Foreground="#9CA3AF" Margin="8,0,0,0"/>
+                                                                                <TextBlock Text="{Binding RemainingBalance, StringFormat=N0}" FontSize="11" Foreground="#DC2626" FontWeight="Bold"/>
+                                                                            </StackPanel>
+                                                                        </Grid>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+
+                                                            <TextBlock Text="لا يوجد اشتراكات نشطة" FontSize="11" Foreground="#EF4444" FontWeight="SemiBold" Margin="0,5,0,0"
+                                                                     Visibility="{Binding Enrollments.Count, Converter={StaticResource ZeroToInvertedVisibilityConverter}}"/>
+                                                        </StackPanel>
+
+                                                        <Button Grid.Column="1" Content="ملف كامل" 
+                                                                Command="{Binding DataContext.ViewStudentDetailsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                CommandParameter="{Binding}"
+                                                                Style="{DynamicResource LiteButtonStyle}" Padding="10,6" FontSize="11" VerticalAlignment="Center" Margin="15,0,0,0"/>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        
+                        <!-- Manual Search Button -->
+                        <Button Content="بحث 🔍" Command="{Binding SearchGlobalCommand}" 
+                                Style="{DynamicResource ModernButtonStyle}" 
+                                Padding="15,0" Height="36" Margin="5,0,0,0" Background="{DynamicResource AccentColor}"/>
+
+                        <!-- Reset Search/View Button -->
+                        <Button Content="رجوع للكل ↩" Command="{Binding RefreshCommand}" 
+                                Style="{DynamicResource LiteButtonStyle}" 
+                                Padding="12,0" Height="36" Margin="10,0,0,0"
+                                Visibility="{Binding IsStudentSearchActive, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                Foreground="#DC2626" FontWeight="Bold"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Grid.Column="2" VerticalAlignment="Center">
+                <TextBlock Text="اسم الدورة:" VerticalAlignment="Center" Margin="10,0,5,0" Foreground="{DynamicResource SubText}"/>
+                <TextBox Text="{Binding CourseName, UpdateSourceTrigger=PropertyChanged}" Width="150" Padding="5" VerticalContentAlignment="Center" 
+                         IsEnabled="{Binding CanManageCourses}"/>
+                <Button Command="{Binding RenameCourseCommand}" Content="حفظ 💾" Style="{DynamicResource LiteButtonStyle}" Margin="5,0,0,0" Padding="8,4" 
+                        Visibility="{Binding CanManageCourses, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                
+                <Button Command="{Binding ToggleArchiveCommand}" Padding="10,8" Background="Transparent" BorderBrush="Gray" BorderThickness="1" Margin="10,0,0,0"
+                        IsEnabled="{Binding CanManageCourses}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsArchived}" Value="True">
+                                    <Setter Property="Content" Value="استعادة ♻️"/>
+                                    <Setter Property="Foreground" Value="#27AE60"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsArchived}" Value="False">
+                                    <Setter Property="Content" Value="أرشفة 📦"/>
+                                    <Setter Property="Foreground" Value="#7F8C8D"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Summary Cards -->
+        <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,20">
+            <Border Background="White" BorderBrush="{DynamicResource BorderLight}" BorderThickness="1" CornerRadius="10" Padding="20" Margin="0,0,10,0">
+                <StackPanel>
+                    <TextBlock Text="عدد المتدربين" Foreground="{DynamicResource SubText}" FontSize="12"/>
+                    <TextBlock Text="{Binding TotalStudents}" Foreground="{DynamicResource MainText}" FontSize="28" FontWeight="Bold" Margin="0,5,0,0"/>
+                </StackPanel>
+            </Border>
+            
+            <Border Background="White" BorderBrush="{DynamicResource BorderLight}" BorderThickness="1" CornerRadius="10" Padding="20" Margin="0,0,10,0">
+                <StackPanel>
+                    <TextBlock Text="إجمالي الإيرادات" Foreground="{DynamicResource SubText}" FontSize="12"/>
+                    <TextBlock Text="{Binding TotalRevenue, StringFormat=N0}" Foreground="{DynamicResource MainText}" FontSize="28" FontWeight="Bold" Margin="0,5,0,0"/>
+                </StackPanel>
+            </Border>
+            
+            <Border Background="White" BorderBrush="{DynamicResource BorderLight}" BorderThickness="1" CornerRadius="10" Padding="20" Margin="0,0,10,0">
+                <StackPanel>
+                    <TextBlock Text="المدفوع" Foreground="{DynamicResource SubText}" FontSize="12"/>
+                    <TextBlock Text="{Binding TotalPaid, StringFormat=N0}" Foreground="#27AE60" FontSize="28" FontWeight="Bold" Margin="0,5,0,0"/>
+                </StackPanel>
+            </Border>
+            
+            <Border Background="White" BorderBrush="{DynamicResource BorderLight}" BorderThickness="1" CornerRadius="10" Padding="20">
+                <StackPanel>
+                    <TextBlock Text="المتبقي" Foreground="{DynamicResource SubText}" FontSize="12"/>
+                    <TextBlock Text="{Binding TotalPending, StringFormat=N0}" Foreground="#E74C3C" FontSize="28" FontWeight="Bold" Margin="0,5,0,0"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- Actions -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,20">
+            <Button Content="+ إضافة متدرب للدورة" Command="{Binding AddStudentToCourseCommand}" Style="{DynamicResource ModernButtonStyle}" Background="{DynamicResource SuccessBrush}" Padding="20,10"/>
+            <Button Content="+ دفع قسط" Command="{Binding NavigateToPaymentCommand}" Style="{DynamicResource ModernButtonStyle}" Background="#3498DB" Padding="20,10" Margin="10,0,0,0"/>
+            <Button Content="تقارير الدورة" Command="{Binding NavigateToReportCommand}" Style="{DynamicResource ModernButtonStyle}" Background="#9B59B6" Padding="20,10" Margin="10,0,0,0"/>
+            <Button Content="🔄 تحديث" Command="{Binding RefreshCommand}" Style="{DynamicResource SecondaryButtonStyle}" Padding="20,10" Margin="10,0,0,0"/>
+            
+            <CheckBox IsChecked="{Binding IncludeArchivedEnrollments}" Content="إظهار المنسحبين" VerticalAlignment="Center" Margin="20,0,0,0"
+                      FontSize="14" FontWeight="SemiBold" Foreground="#7F8C8D"/>
+        </StackPanel>
+
+        <!-- Students List -->
+        <Border Grid.Row="3" Background="{DynamicResource CardBackground}" CornerRadius="10" Padding="0" ClipToBounds="True">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="15" Color="Black" Opacity="0.05" ShadowDepth="2"/>
+            </Border.Effect>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="{DynamicResource BorderLight}" BorderThickness="0,0,0,1" Padding="10"
+                        Visibility="{Binding IsStudentSearchActive, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
+                    <DockPanel LastChildFill="False">
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                            <TextBlock Text="الصفحة" VerticalAlignment="Center" Foreground="{DynamicResource SubText}"/>
+                            <TextBlock Text=" " />
+                            <TextBlock Text="{Binding CurrentPage}" VerticalAlignment="Center" FontWeight="Bold"/>
+                            <TextBlock Text=" / " VerticalAlignment="Center" Foreground="{DynamicResource SubText}"/>
+                            <TextBlock Text="{Binding TotalPages}" VerticalAlignment="Center" FontWeight="Bold"/>
+                            <TextBlock Text="  |  إجمالي: " VerticalAlignment="Center" Foreground="{DynamicResource SubText}" Margin="10,0,0,0"/>
+                            <TextBlock Text="{Binding TotalEnrollments}" VerticalAlignment="Center" FontWeight="Bold"/>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                            <Button Content="السابق" Command="{Binding PrevPageCommand}" Style="{DynamicResource LiteButtonStyle}" Padding="12,6"/>
+                            <Button Content="التالي" Command="{Binding NextPageCommand}" Style="{DynamicResource LiteButtonStyle}" Padding="12,6" Margin="8,0,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- Default Course Students List -->
+                <DataGrid Grid.Row="1" ItemsSource="{Binding Enrollments}" SelectedItem="{Binding SelectedEnrollment}" 
+                          AutoGenerateColumns="False" CanUserAddRows="False" Style="{DynamicResource {x:Type DataGrid}}"
+                          VirtualizingPanel.IsVirtualizing="True"
+                          VirtualizingPanel.VirtualizationMode="Recycling"
+                          VirtualizingPanel.ScrollUnit="Pixel"
+                          VirtualizingPanel.CacheLength="1,1"
+                          EnableRowVirtualization="True"
+                          Visibility="{Binding IsStudentSearchActive, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow">
+                            <Style.Triggers>
+                                 <DataTrigger Binding="{Binding HasOverdueInstallments}" Value="True">
+                                     <Setter Property="Background" Value="#FFF5F5"/>
+                                     <Setter Property="Foreground" Value="#C0392B"/>
+                                 </DataTrigger>
+                                 <DataTrigger Binding="{Binding HasUpcomingInstallments}" Value="True">
+                                     <Setter Property="Background" Value="#FFFFF0"/>
+                                     <Setter Property="Foreground" Value="#BA8B00"/> 
+                                 </DataTrigger>
+                                 <DataTrigger Binding="{Binding RemainingBalance}" Value="0">
+                                     <Setter Property="Background" Value="#F0FFF4"/>
+                                     <Setter Property="Foreground" Value="#27AE60"/>
+                                 </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="كود المتدرب" Binding="{Binding Student.Code}" Width="80" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="اسم المتدرب" Binding="{Binding Student.Name}" Width="*" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="رقم الهاتف" Binding="{Binding Student.Phone}" Width="110" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="تاريخ التسجيل" Binding="{Binding StartDate, StringFormat=yyyy/MM/dd}" Width="100" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="المبلغ الإجمالي" Binding="{Binding TotalAgreedPrice, StringFormat=N0}" Width="100" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="المدفوع" Binding="{Binding TotalPaid, StringFormat=N0}" Width="100" FontWeight="Bold" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="المتبقي" Binding="{Binding RemainingBalance, StringFormat=N0}" Width="100" FontWeight="Bold" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="الدرجة" Binding="{Binding Grade}" Width="150" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="الملاحظات" Binding="{Binding Student.Notes}" Width="150" IsReadOnly="True"/>
+                        <DataGridTemplateColumn Header="الحالة" Width="100">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Status}" VerticalAlignment="Center" HorizontalAlignment="Center" FontWeight="Bold">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Status}" Value="مدفوع بالكامل">
+                                                        <Setter Property="Foreground" Value="#27AE60"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="متأخر">
+                                                        <Setter Property="Foreground" Value="#C0392B"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="مستحق">
+                                                        <Setter Property="Foreground" Value="#BA8B00"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="منسحب">
+                                                        <Setter Property="Foreground" Value="#7F8C8D"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="الإجراءات" Width="120">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="التفاصيل" Command="{Binding DataContext.ViewStudentDetailsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                            CommandParameter="{Binding Student}" Style="{DynamicResource ModernButtonStyle}" Padding="10,5" FontSize="11"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- Student Courses Search Results List -->
+                <DataGrid Grid.Row="1" ItemsSource="{Binding Enrollments}" SelectedItem="{Binding SelectedEnrollment}" 
+                          AutoGenerateColumns="False" CanUserAddRows="False" Style="{DynamicResource {x:Type DataGrid}}"
+                          Visibility="{Binding IsStudentSearchActive, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow">
+                            <Style.Triggers>
+                                 <DataTrigger Binding="{Binding HasOverdueInstallments}" Value="True">
+                                     <Setter Property="Background" Value="#FFF5F5"/>
+                                     <Setter Property="Foreground" Value="#C0392B"/>
+                                 </DataTrigger>
+                                 <DataTrigger Binding="{Binding HasUpcomingInstallments}" Value="True">
+                                     <Setter Property="Background" Value="#FFFFF0"/>
+                                     <Setter Property="Foreground" Value="#BA8B00"/> 
+                                 </DataTrigger>
+                                 <DataTrigger Binding="{Binding RemainingBalance}" Value="0">
+                                     <Setter Property="Background" Value="#F0FFF4"/>
+                                     <Setter Property="Foreground" Value="#27AE60"/>
+                                 </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="اسم الدورة" Binding="{Binding Course.Name}" Width="*" FontWeight="Bold"/>
+                        <DataGridTextColumn Header="تاريخ الانضمام" Binding="{Binding StartDate, StringFormat=yyyy/MM/dd}" Width="120"/>
+                        <DataGridTextColumn Header="المبلغ الإجمالي" Binding="{Binding TotalAgreedPrice, StringFormat=N0}" Width="120"/>
+                        <DataGridTextColumn Header="المدفوع" Binding="{Binding TotalPaid, StringFormat=N0}" Width="100" FontWeight="Bold"/>
+                        <DataGridTextColumn Header="المتبقي" Binding="{Binding RemainingBalance, StringFormat=N0}" Width="100" FontWeight="Bold"/>
+                        <DataGridTextColumn Header="الدرجة" Binding="{Binding Grade}" Width="120" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="الملاحظات" Binding="{Binding Student.Notes}" Width="150" IsReadOnly="True"/>
+                        <DataGridTemplateColumn Header="الحالة" Width="100">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Status}" VerticalAlignment="Center" HorizontalAlignment="Center" FontWeight="Bold">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Status}" Value="مدفوع بالكامل">
+                                                        <Setter Property="Foreground" Value="#27AE60"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="متأخر">
+                                                        <Setter Property="Foreground" Value="#C0392B"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="مستحق">
+                                                        <Setter Property="Foreground" Value="#BA8B00"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="منسحب">
+                                                        <Setter Property="Foreground" Value="#7F8C8D"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="الإجراءات" Width="120">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="التفاصيل" Command="{Binding DataContext.ViewStudentDetailsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                            CommandParameter="{Binding Student}" Style="{DynamicResource ModernButtonStyle}" Padding="10,5" FontSize="11"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+
+        <!-- Loading Indicator -->
+        <ProgressBar Grid.Row="3" IsIndeterminate="True" Width="200" Height="4" VerticalAlignment="Top" 
+                     Visibility="{Binding IsLoading, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+    </Grid>
+</UserControl>
+

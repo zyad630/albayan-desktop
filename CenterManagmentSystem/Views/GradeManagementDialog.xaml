@@ -1,0 +1,111 @@
+<Window x:Class="CenterManagmentSystem.Views.GradeManagementDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:viewModels="clr-namespace:CenterManagmentSystem.ViewModels"
+        mc:Ignorable="d"
+        Title="إدارة درجات الطالب" Height="600" Width="500"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        FlowDirection="RightToLeft">
+    
+    <Border Background="White" CornerRadius="15" BorderBrush="#E0E0E0" BorderThickness="1">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="15" Color="Black" Opacity="0.2" ShadowDepth="2"/>
+        </Border.Effect>
+        <Grid Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <StackPanel Grid.Row="0" Margin="0,0,0,20">
+                <TextBlock Text="رصد نتائج الطالب" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentColor}"/>
+                <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                    <TextBlock Text="الطالب: " FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding StudentName}" Margin="0,0,20,0"/>
+                    <TextBlock Text="الدورة: " FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding CourseName}"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Add Subject Form -->
+            <Border Grid.Row="1" Background="#F9F9F9" CornerRadius="10" Padding="15" Margin="0,0,0,15">
+                <StackPanel>
+                    <TextBlock Text="إضافة مادة جديدة" FontWeight="Bold" Margin="0,0,0,10"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="100"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,10,0">
+                            <TextBlock Text="اسم المادة" FontSize="11" Margin="2,0,0,2"/>
+                            <TextBox Text="{Binding NewSubjectName, UpdateSourceTrigger=PropertyChanged}" Style="{DynamicResource ModernTextBoxStyle}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                            <TextBlock Text="الدرجة النهائية" FontSize="11" Margin="2,0,0,2"/>
+                            <TextBox Text="{Binding NewSubjectMaxGrade, UpdateSourceTrigger=PropertyChanged}" Style="{DynamicResource ModernTextBoxStyle}"/>
+                        </StackPanel>
+                        <Button Grid.Column="2" Content="إضافة" VerticalAlignment="Bottom" Height="38" Padding="15,0"
+                                Command="{Binding AddSubjectCommand}" Style="{DynamicResource ModernButtonStyle}"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Subjects List -->
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding GradeItems}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="#EEEEEE" BorderThickness="0,0,0,1" Padding="10" Margin="0,0,0,5">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="100"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding SubjectName}" FontWeight="Bold" FontSize="14"/>
+                                        <TextBlock Text="{Binding MaxGrade, StringFormat='الدرجة العظمى: {0}'}" FontSize="12" Foreground="Gray"/>
+                                    </StackPanel>
+
+                                    <TextBlock Grid.Column="1" Text="الدرجة الحالية:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    
+                                    <TextBox Grid.Column="2" Text="{Binding GradeValue, UpdateSourceTrigger=PropertyChanged}" 
+                                             Style="{DynamicResource ModernTextBoxStyle}" HorizontalContentAlignment="Center"/>
+
+                                    <Button Grid.Column="3" Content="🗑️" 
+                                            Command="{Binding DataContext.DeleteSubjectCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}"
+                                            Background="Transparent" BorderThickness="0" Margin="10,0,0,0"
+                                            Foreground="#EF4444" Cursor="Hand" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- Loading Indicator -->
+            <ProgressBar Grid.Row="3" IsIndeterminate="True" Visibility="{Binding IsLoading, Converter={StaticResource BooleanToVisibilityConverter}}" Margin="0,10"/>
+
+            <!-- Actions -->
+            <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
+                <Button Content="إلغاء" Command="{Binding CancelCommand}" Style="{DynamicResource ModernButtonStyle}" 
+                        Background="Transparent" Foreground="Gray" BorderBrush="Gray" Margin="0,0,10,0" Width="100"/>
+                <Button Content="حفظ كل النتائج" Command="{Binding SaveGradesCommand}" Style="{DynamicResource ModernButtonStyle}" 
+                        Width="150" Background="{DynamicResource AccentColor}"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

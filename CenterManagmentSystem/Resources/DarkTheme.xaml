@@ -1,0 +1,26 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <SolidColorBrush x:Key="PrimaryBackground" Color="#121212"/>
+    <SolidColorBrush x:Key="SidebarBackground" Color="#1E1E1E"/>
+    <SolidColorBrush x:Key="SidebarText" Color="#A0AEC0"/>
+    <SolidColorBrush x:Key="SidebarTextSelected" Color="#FFFFFF"/>
+    
+    <Color x:Key="AccentColorBase">#3B82F6</Color>
+    <SolidColorBrush x:Key="AccentColor" Color="{StaticResource AccentColorBase}"/>
+    <SolidColorBrush x:Key="AccentColorHover" Color="#60A5FA"/>
+    
+    <SolidColorBrush x:Key="CardBackground" Color="#1E1E1E"/>
+    <SolidColorBrush x:Key="MainText" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="SubText" Color="#A0AEC0"/>
+    <SolidColorBrush x:Key="SecondaryText" Color="#BDC3C7"/>
+    <SolidColorBrush x:Key="BorderLight" Color="#333333"/>
+    
+    <SolidColorBrush x:Key="SuccessBrush" Color="#10B981"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="#F59E0B"/>
+    <SolidColorBrush x:Key="DangerBrush" Color="#EF4444"/>
+
+    <DropShadowEffect x:Key="CardShadow" BlurRadius="20" ShadowDepth="5" Direction="270" Color="#000000" Opacity="0.5"/>
+    <DropShadowEffect x:Key="ButtonShadow" BlurRadius="10" ShadowDepth="3" Direction="270" Color="#000000" Opacity="0.5"/>
+
+</ResourceDictionary>

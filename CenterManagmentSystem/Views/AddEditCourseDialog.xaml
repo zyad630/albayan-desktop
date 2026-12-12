@@ -1,0 +1,84 @@
+<Window x:Class="CenterManagmentSystem.Views.AddEditCourseDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:models="clr-namespace:CenterManagmentSystem.Models"
+        xmlns:viewModels="clr-namespace:CenterManagmentSystem.ViewModels"
+        mc:Ignorable="d"
+        Title="{Binding Title}" Height="550" Width="450"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent">
+    
+    <Border Background="{DynamicResource CardBackground}" CornerRadius="15" BorderBrush="{DynamicResource AccentColor}" BorderThickness="1">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="20" Color="Black" Opacity="0.1" ShadowDepth="5"/>
+        </Border.Effect>
+        <Grid Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <TextBlock Text="{Binding Title}" Grid.Row="0" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentColor}" Margin="0,0,0,20" HorizontalAlignment="Right"/>
+
+            <!-- Form Body -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <!-- Course Type -->
+                    <TextBlock Text="نوع النشاط" Foreground="{DynamicResource MainText}" Margin="0,0,0,5" HorizontalAlignment="Right"/>
+                    <ComboBox SelectedItem="{Binding Type}" Margin="0,0,0,15" Padding="10">
+                        <ComboBox.ItemsSource>
+                            <x:Array Type="{x:Type models:CourseType}">
+                                <models:CourseType>Course</models:CourseType>
+                                <models:CourseType>Training</models:CourseType>
+                            </x:Array>
+                        </ComboBox.ItemsSource>
+                    </ComboBox>
+
+                    <!-- Course Name -->
+                    <TextBlock Text="الاسم" Foreground="{DynamicResource MainText}" Margin="0,0,0,5" HorizontalAlignment="Right"/>
+                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,15" Padding="10"/>
+
+                    <!-- Price -->
+                    <TextBlock Text="السعر الافتراضي" Foreground="{DynamicResource MainText}" Margin="0,0,0,5" HorizontalAlignment="Right"/>
+                    <TextBox Text="{Binding DefaultPrice, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,15" Padding="10"/>
+
+                    <!-- Category & Level -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="20"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="الفئة (القسم)" Foreground="{DynamicResource MainText}" Margin="0,0,0,5" HorizontalAlignment="Right"/>
+                            <TextBox Text="{Binding Category, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,15" Padding="10"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="المستوى" Foreground="{DynamicResource MainText}" Margin="0,0,0,5" HorizontalAlignment="Right"/>
+                            <TextBox Text="{Binding Level, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,15" Padding="10"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Description -->
+                    <TextBlock Text="الوصف" Foreground="{DynamicResource MainText}" Margin="0,0,0,5" HorizontalAlignment="Right"/>
+                    <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,15" Padding="10" 
+                             Height="80" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top"/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Footer Buttons -->
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
+                <Button Content="إلغاء" Command="{Binding CancelCommand}" Style="{DynamicResource SecondaryButtonStyle}" Width="100" Margin="0,0,10,0"/>
+                <Button Content="حفظ" Command="{Binding SaveCommand}" Style="{DynamicResource ModernButtonStyle}" Width="100"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

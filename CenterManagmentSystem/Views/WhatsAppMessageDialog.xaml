@@ -1,0 +1,55 @@
+<Window x:Class="CenterManagmentSystem.Views.WhatsAppMessageDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:services="clr-namespace:CenterManagmentSystem.Services"
+        Title="اختر نوع الرسالة" Height="300" Width="400"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        FlowDirection="RightToLeft" Background="#F0F2F5">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="اختر نوع الرسالة المراد إرسالها:" 
+                   FontSize="16" FontWeight="Bold" 
+                   Margin="0,0,0,20" 
+                   Foreground="#2C3E50"/>
+
+        <StackPanel Grid.Row="1" Margin="0,0,0,20">
+            <RadioButton Content="قسط متأخر" 
+                        Tag="{x:Static services:MessageTemplateType.Overdue}"
+                        IsChecked="True"
+                        Margin="0,0,0,15"
+                        FontSize="14"
+                        Checked="RadioButton_Checked"/>
+            
+            <RadioButton Content="قسط قادم (قرب ميعاد الاستحقاق)" 
+                        Tag="{x:Static services:MessageTemplateType.Upcoming}"
+                        Margin="0,0,0,15"
+                        FontSize="14"
+                        Checked="RadioButton_Checked"/>
+            
+            <RadioButton Content="رسالة عامة" 
+                        Tag="{x:Static services:MessageTemplateType.General}"
+                        Margin="0,0,0,15"
+                        FontSize="14"
+                        Checked="RadioButton_Checked"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="إرسال" Click="SendButton_Click" 
+                    Padding="20,8" 
+                    Background="#25D366" 
+                    Foreground="White" 
+                    FontWeight="Bold"
+                    Margin="0,0,10,0"
+                    Cursor="Hand"/>
+            <Button Content="إلغاء" Click="CancelButton_Click" 
+                    Padding="20,8"
+                    Cursor="Hand"/>
+        </StackPanel>
+    </Grid>
+</Window>
+

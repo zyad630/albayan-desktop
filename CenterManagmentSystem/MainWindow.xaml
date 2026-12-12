@@ -1,0 +1,511 @@
+<Window x:Class="CenterManagmentSystem.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:viewModels="clr-namespace:CenterManagmentSystem.ViewModels"
+        xmlns:views="clr-namespace:CenterManagmentSystem.Views"
+        xmlns:generic="clr-namespace:CenterManagmentSystem.Generic"
+        mc:Ignorable="d"
+        Title="{Binding WindowTitle}" Height="700" Width="1000" WindowStartupLocation="CenterScreen"
+        WindowState="Maximized" MinHeight="600" MinWidth="900"
+        UseLayoutRounding="True"
+        Background="#F0F2F5" FontFamily="Segoe UI">
+    
+    <Window.Resources>
+        <!-- Include View Templates -->
+        <DataTemplate DataType="{x:Type viewModels:StudentListViewModel}"><views:StudentListView /></DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:StudentFormViewModel}"><views:StudentFormView /></DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:EnrollmentViewModel}"><views:EnrollmentView /></DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:InstallmentPaymentViewModel}"><views:InstallmentPaymentView /></DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:CourseListViewModel}"><views:CourseListView /></DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:CourseDetailsViewModel}"><views:CourseDetailsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:CoursesTabsViewModel}"><views:CoursesTabsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:ReportViewModel}"><views:ReportView /></DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:SettingsViewModel}"><views:SettingsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:StudentDetailViewModel}"><views:StudentDetailView /></DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:StudentProfileViewModel}"><views:StudentProfileView /></DataTemplate> <!-- Added -->
+        <DataTemplate DataType="{x:Type viewModels:DailyCashViewModel}"><views:DailyCashView /></DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:DashboardViewModel}"><views:DashboardView /></DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:FinancialReportViewModel}"><views:FinancialReportView /></DataTemplate> <!-- Added -->
+        <DataTemplate DataType="{x:Type viewModels:ArchiveViewModel}"><views:ArchiveView /></DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:DeletedStudentsViewModel}"><views:DeletedStudentsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:CourseReportViewModel}"><views:CourseReportView /></DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:ActivityLogViewModel}"><views:ActivityLogView /></DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:ImportViewModel}"><views:ImportView /></DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:MessageTemplateManagementViewModel}"><views:MessageTemplateManagementView /></DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:BranchAuditViewModel}"><views:BranchAuditView /></DataTemplate>
+
+        <generic:EqualityConverter x:Key="EqualityConverter" />
+        
+        <!-- Sidebar Navigation RadioButton Style -->
+        <Style x:Key="NavRadioButtonStyle" TargetType="RadioButton">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource SidebarText}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="16,12"/>
+            <Setter Property="Margin" Value="8,4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <!-- Indicator Bar (Left side in RTL) -->
+                                <Border x:Name="indicator" Width="4" Height="25" Background="{DynamicResource AccentColor}" HorizontalAlignment="Left" CornerRadius="2" Visibility="Collapsed" Margin="5,0,0,0"/>
+                                
+                                <ContentPresenter Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="15,0,0,0"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#EBF8FF"/> <!-- Light Blue Highlight -->
+                                <Setter Property="Foreground" Value="{DynamicResource AccentColor}"/>
+                                <Setter TargetName="indicator" Property="Visibility" Value="Visible"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                            </Trigger>
+                             <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#F7FAFC"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentColor}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- DataGrid Row Style for Installment States (Moved from ReportView.xaml) -->
+        <Style x:Key="InstallmentRowStyle" TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Converter={StaticResource InstallmentStateConverter}}" Value="Overdue">
+                    <Setter Property="Background" Value="#15EF4444"/> <!-- Very subtle red -->
+                    <Setter Property="Foreground" Value="#991B1B"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Converter={StaticResource InstallmentStateConverter}}" Value="Upcoming">
+                    <Setter Property="Background" Value="#15F59E0B"/> <!-- Very subtle amber -->
+                    <Setter Property="Foreground" Value="#92400E"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Converter={StaticResource InstallmentStateConverter}}" Value="Paid">
+                    <Setter Property="Background" Value="#1510B981"/> <!-- Very subtle green -->
+                    <Setter Property="Foreground" Value="#065F46"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Sidebar Action Button Style (For Logout/Theme) -->
+        <Style x:Key="NavButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource SidebarText}"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="20,15"/>
+            <Setter Property="Margin" Value="10,5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <ContentPresenter Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="15,0,0,0"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                             <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#F7FAFC"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentColor}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid FlowDirection="RightToLeft">
+        <!-- Global Background Image with Blur -->
+        <Border>
+            <Border.Background>
+                <ImageBrush ImageSource="/Assets/Images/brand_logo.jpg" Stretch="UniformToFill"/>
+            </Border.Background>
+            <Border.FlowDirection>LeftToRight</Border.FlowDirection>
+                <!-- Optimized: Removed heavy BlurEffect for performance -->
+                <!-- <BlurEffect Radius="40"/> -->
+        </Border>
+
+        <!-- White Tint Overlay for Readability -->
+        <Border Background="#90F3F4F6"/>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/> <!-- Offline Banner -->
+                <RowDefinition Height="*"/> <!-- Main Content -->
+            </Grid.RowDefinitions>
+            
+            <!-- Offline Banner -->
+             <Border Grid.Row="0" Background="#F59E0B" Height="30" Visibility="{Binding IsConnected, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="📡 وضع عدم الاتصال - البيانات ستتم مزامنتها تلقائياً عند عودة الاتصال" Foreground="White" FontWeight="Bold"/>
+                </StackPanel>
+            </Border>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Sidebar (Glass Style) -->
+            <Border Grid.Column="0" Margin="20,20,0,20" CornerRadius="20" Background="#CCFFFFFF" BorderBrush="#80FFFFFF" BorderThickness="1" CacheMode="BitmapCache">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="20" Direction="270" ShadowDepth="5" Opacity="0.1" Color="#000000" RenderingBias="Performance"/>
+                </Border.Effect>
+                
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- (Old sidebar decoration removed to favor the new global overlay) -->
+
+                    <!-- Logo Area -->
+                    <StackPanel Grid.Row="0" Margin="0,20,0,10" HorizontalAlignment="Center">
+                        <!-- Brand Icon -->
+                        <Ellipse Width="72" Height="72" Margin="0,0,0,10" HorizontalAlignment="Center">
+                            <Ellipse.Fill>
+                                <ImageBrush ImageSource="/Assets/Images/brand_logo.jpg" Stretch="UniformToFill"/>
+                            </Ellipse.Fill>
+                            <Ellipse.FlowDirection>LeftToRight</Ellipse.FlowDirection>
+                            <Ellipse.Effect>
+                                <DropShadowEffect BlurRadius="10" Opacity="0.1" ShadowDepth="2" Color="Black"/>
+                            </Ellipse.Effect>
+                        </Ellipse>
+                        
+                        <!-- Premium Identity Badge -->
+                         <Border x:Name="UserBadge" Background="White" CornerRadius="12" Padding="12,8" Margin="0,5,0,10" BorderBrush="#E2E8F0" BorderThickness="1" MaxWidth="250">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="35" Height="35" CornerRadius="18" Background="#F0F9FF" Margin="0,0,10,0">
+                                    <TextBlock Text="👤" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="18"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding CurrentUser.Username}" FontWeight="Bold" Foreground="#1A202C" FontSize="13" TextTrimming="CharacterEllipsis"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding CurrentUser.Role}" FontSize="11" Foreground="#718096" Margin="0,0,5,0"/>
+                                        <TextBlock Text="•" FontSize="11" Foreground="#CBD5E0" Margin="0,0,5,0"/>
+                                        <TextBlock Text="{Binding CurrentBranchName}" FontSize="11" Foreground="{DynamicResource AccentColor}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="120"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Separator Background="#E2E8F0" Width="200" Margin="0,10"/>
+                    </StackPanel>
+
+                    <!-- Navigation Menu -->
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,0,10">
+                        <StackPanel>
+                            <RadioButton Content="لوحة المعلومات" Command="{Binding NavigateToDashboardCommand}" Style="{DynamicResource NavRadioButtonStyle}" 
+                                         IsChecked="{Binding ActivePage, Converter={StaticResource EqualityConverter}, ConverterParameter=Dashboard, Mode=TwoWay}"/>
+
+                            <RadioButton Content="المتدربين" Command="{Binding NavigateToStudentsCommand}" Style="{DynamicResource NavRadioButtonStyle}" 
+                                         IsChecked="{Binding ActivePage, Converter={StaticResource EqualityConverter}, ConverterParameter=Students, Mode=TwoWay}"
+                                         Visibility="{Binding CanManageStudents, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                    
+                            <RadioButton Content="تسجيل جديد (اشتراك)" Command="{Binding NavigateToEnrollmentCommand}" Style="{DynamicResource NavRadioButtonStyle}"
+                                         IsChecked="{Binding ActivePage, Converter={StaticResource EqualityConverter}, ConverterParameter=Enrollment, Mode=TwoWay}"
+                                         Visibility="{Binding CanManageEnrollments, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                    
+                            <RadioButton Content="دفع الأقساط والتحصيل" Command="{Binding NavigateToPaymentsCommand}" Style="{DynamicResource NavRadioButtonStyle}"
+                                         IsChecked="{Binding ActivePage, Converter={StaticResource EqualityConverter}, ConverterParameter=Payments, Mode=TwoWay}"
+                                         Visibility="{Binding CanManagePayments, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                    
+
+
+                            <RadioButton Content="الخزنة اليومية" Command="{Binding NavigateToDailyCashCommand}" Style="{DynamicResource NavRadioButtonStyle}"
+                                         IsChecked="{Binding ActivePage, Converter={StaticResource EqualityConverter}, ConverterParameter=DailyCash, Mode=TwoWay}"
+                                         Visibility="{Binding CanViewDailyCash, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                    
+                            <RadioButton Content="الدورات التدريبية" Command="{Binding NavigateToCoursesCommand}" Style="{DynamicResource NavRadioButtonStyle}"
+                                         IsChecked="{Binding ActivePage, Converter={StaticResource EqualityConverter}, ConverterParameter=Courses, Mode=TwoWay}"
+                                         Visibility="{Binding CanManageCourses, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                    
+                            <RadioButton Content="التقارير" Command="{Binding NavigateToReportsCommand}" Style="{DynamicResource NavRadioButtonStyle}"
+                                         IsChecked="{Binding ActivePage, Converter={StaticResource EqualityConverter}, ConverterParameter=Reports, Mode=TwoWay}"
+                                         Visibility="{Binding CanViewReports, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+                            <RadioButton Content="سجل النشاطات" Command="{Binding NavigateToActivityLogCommand}" Style="{DynamicResource NavRadioButtonStyle}"
+                                         IsChecked="{Binding ActivePage, Converter={StaticResource EqualityConverter}, ConverterParameter=ActivityLog, Mode=TwoWay}"
+                                         Visibility="{Binding CanViewActivityLog, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                            <RadioButton Content="قوالب الرسائل" Command="{Binding NavigateToMessageTemplatesCommand}" Style="{DynamicResource NavRadioButtonStyle}"
+                                         IsChecked="{Binding ActivePage, Converter={StaticResource EqualityConverter}, ConverterParameter=MessageTemplates, Mode=TwoWay}"
+                                         Visibility="{Binding CanManageMessageTemplates, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                    
+                             <RadioButton Content="الأرشيف" Command="{Binding NavigateToArchiveCommand}" Style="{DynamicResource NavRadioButtonStyle}" 
+                                         IsChecked="{Binding ActivePage, Converter={StaticResource EqualityConverter}, ConverterParameter=Archive, Mode=TwoWay}"
+                                         Visibility="{Binding IsAdmin, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+                             <RadioButton Content="سلة المحذوفات" Command="{Binding NavigateToDeletedStudentsCommand}" Style="{DynamicResource NavRadioButtonStyle}" 
+                                         IsChecked="{Binding ActivePage, Converter={StaticResource EqualityConverter}, ConverterParameter=DeletedStudents, Mode=TwoWay}"
+                                         Visibility="{Binding IsAdmin, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+                            <RadioButton Content="الإعدادات" Command="{Binding NavigateToSettingsCommand}" Style="{DynamicResource NavRadioButtonStyle}" 
+                                         IsChecked="{Binding ActivePage, Converter={StaticResource EqualityConverter}, ConverterParameter=Settings, Mode=TwoWay}"
+                                         Visibility="{Binding CanManageSettings, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+                            <Separator Background="#E2E8F0" Margin="15,8"/>
+
+                            <RadioButton Content="🏢 جرد حسابات الفروع" Command="{Binding NavigateToAuditCommand}" Style="{DynamicResource NavRadioButtonStyle}" 
+                                         IsChecked="{Binding ActivePage, Converter={StaticResource EqualityConverter}, ConverterParameter=Audit, Mode=TwoWay}"
+                                         Visibility="{Binding CanViewAuditPage, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Bottom Sidebar -->
+                    <StackPanel Grid.Row="2" Margin="20">
+                        <!-- Sync Engine Status Card -->
+                        <Border Background="White" CornerRadius="12" Padding="12,10" Margin="0,0,0,10" BorderBrush="#E2E8F0" BorderThickness="1">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <Grid Grid.Column="0" Margin="0,0,10,0" VerticalAlignment="Center">
+                                    <TextBlock Text="🔄" FontSize="18" Visibility="{Binding IsSyncing, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                    <TextBlock Text="⚠️" FontSize="18" Visibility="{Binding HasFailedSyncItems, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                    <TextBlock Text="📡" FontSize="18" Visibility="{Binding IsSyncingAndNoFailures, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                </Grid>
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                                        <TextBlock Text="حالة المزامنة: " FontSize="11" Foreground="#718096"/>
+                                        <TextBlock Text="جاري المزامنة" FontSize="11" FontWeight="Bold" Foreground="#3182CE" Visibility="{Binding IsSyncing, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                        <TextBlock Text="يوجد أخطاء" FontSize="11" FontWeight="Bold" Foreground="#E53E3E"
+                                                   ToolTip="فشلت بعض العمليات في المزامنة - راجع الإعدادات لإعادة المحاولة"
+                                                   Visibility="{Binding HasFailedSyncItems, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                        <TextBlock Text="مستقر" FontSize="11" FontWeight="Bold" Foreground="#38A169" Visibility="{Binding IsSyncingAndNoFailures, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Visibility="{Binding PendingSyncCount, Converter={StaticResource NumericToVisibilityConverter}}">
+                                        <TextBlock Text="معلقة: " FontSize="10" Foreground="#D97706"/>
+                                        <TextBlock Text="{Binding PendingSyncCount}" FontSize="10" FontWeight="Bold" Foreground="#D97706"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Visibility="{Binding FailedSyncCount, Converter={StaticResource NumericToVisibilityConverter}}">
+                                        <TextBlock Text="فشلت: " FontSize="10" Foreground="#E53E3E"/>
+                                        <TextBlock Text="{Binding FailedSyncCount}" FontSize="10" FontWeight="Bold" Foreground="#E53E3E"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                         <Button Content="تسجيل الخروج" Command="{Binding LogoutCommand}" Style="{StaticResource NavButtonStyle}" 
+                                 Foreground="#EF4444" FontSize="14" FontWeight="Bold" Margin="0,0,0,10"
+                                 HorizontalContentAlignment="Left">
+                              <Button.Template>
+                                 <ControlTemplate TargetType="Button">
+                                    <Border Background="Transparent" Padding="15,10" CornerRadius="8" x:Name="border">
+                                        <StackPanel Orientation="Horizontal">
+                                            <!-- Icon placeholder typically -->
+                                            <TextBlock Text="تسجيل الخروج" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Border>
+                                     <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="border" Property="Background" Value="#10EF4444"/>
+                                        </Trigger>
+                                     </ControlTemplate.Triggers>
+                                 </ControlTemplate>
+                              </Button.Template>
+                         </Button>
+
+                         <!-- Theme Button Removed -->
+                         <TextBlock Text="الإصدار 1.0.0" Foreground="#A0AEC0" FontSize="11" HorizontalAlignment="Center" Margin="0,10"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Main Content Area -->
+            <Grid Grid.Column="1" Margin="20">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header Bar (Tabs) - Visible only on Dashboard -->
+                <Border Grid.Row="0" Margin="0,0,0,20" MinHeight="60" Background="Transparent" BorderThickness="0"
+                        Visibility="{Binding ActivePage, Converter={StaticResource EqualityToVisibilityConverter}, ConverterParameter=Dashboard}">
+                     <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Course Tabs -->
+                        <ListBox Grid.Column="0" ItemsSource="{Binding GlobalCourses}" SelectedItem="{Binding SelectedGlobalCourse}"
+                                 Background="Transparent" BorderThickness="0" Margin="10,5"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <Border x:Name="border" CornerRadius="25" Margin="0,5,12,5" Padding="25,12" Background="{DynamicResource CardBackground}" Cursor="Hand" BorderBrush="{DynamicResource BorderLight}" BorderThickness="1">
+                                                    <Border.Effect>
+                                                        <DropShadowEffect BlurRadius="5" ShadowDepth="1" Opacity="0.05" Color="Black"/>
+                                                    </Border.Effect>
+                                                    <TextBlock x:Name="txt" Text="{Binding Name}" FontWeight="Bold" Foreground="{DynamicResource SubText}" VerticalAlignment="Center" FontSize="15"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="border" Property="Background" Value="{DynamicResource AccentColor}"/>
+                                                        <Setter TargetName="border" Property="BorderThickness" Value="0"/>
+                                                        <Setter TargetName="txt" Property="Foreground" Value="White"/>
+                                                        <Setter TargetName="border" Property="Effect">
+                                                            <Setter.Value>
+                                                                <DropShadowEffect BlurRadius="15" ShadowDepth="4" Opacity="0.3" Color="{DynamicResource AccentColorBase}"/>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </Trigger>
+                                                    <MultiTrigger>
+                                                        <MultiTrigger.Conditions>
+                                                            <Condition Property="IsMouseOver" Value="True"/>
+                                                            <Condition Property="IsSelected" Value="False"/>
+                                                        </MultiTrigger.Conditions>
+                                                        <Setter TargetName="border" Property="Background" Value="{DynamicResource PrimaryBackground}"/>
+                                                        <Setter TargetName="txt" Property="Foreground" Value="{DynamicResource AccentColor}"/>
+                                                        <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
+                                                    </MultiTrigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                        </ListBox>
+                        <!-- User Profile Info Removed per request -->
+                     </Grid>
+                </Border>
+
+                <!-- Content Placeholder (Views will be loaded here) -->
+                <ContentControl Grid.Row="1" Content="{Binding CurrentView}"/>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- Signature Global Ramadan Ultra-Premium Overlay (Auto-managed) -->
+        <!-- Signature Global Ramadan Ultra-Premium Overlay (Auto-managed) -->
+        <Grid IsHitTestVisible="False" Visibility="{Binding Converter={StaticResource RamadanVisibilityConverter}}" CacheMode="BitmapCache">
+            <Grid.Resources>
+                <!-- Ultra-Light Performance Optimized Animation -->
+                <Storyboard x:Key="GlobalRamadanFlicker" RepeatBehavior="Forever" AutoReverse="True">
+                    <!-- Subtle Crescent Pulsing -->
+                    <DoubleAnimation Storyboard.TargetName="GCrescent" Storyboard.TargetProperty="Opacity" From="0.7" To="1" Duration="0:0:3"/>
+                </Storyboard>
+            </Grid.Resources>
+            <Grid.Triggers>
+                <EventTrigger RoutedEvent="Loaded">
+                    <BeginStoryboard Storyboard="{StaticResource GlobalRamadanFlicker}"/>
+                </EventTrigger>
+            </Grid.Triggers>
+
+
+            <!-- Full-Width Background Atmosphere (Performance Layer) -->
+            <Canvas Height="300" VerticalAlignment="Top" HorizontalAlignment="Stretch">
+                 <!-- Falling Stars Removed for Performance -->
+                 <!-- <TextBlock x:Name="FallStar1" ... /> -->
+            </Canvas>
+
+            <!-- Main Lighting & Ornaments -->
+            <Canvas Height="140" VerticalAlignment="Top" HorizontalAlignment="Stretch">
+                <!-- Signature Full-Width Curved Strings (Lightweight) -->
+                <Path Stroke="#D4AF37" StrokeThickness="1.5" Opacity="0.3" Data="M0,5 Q500,85 1000,5" Stretch="Fill" Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Grid}}"/>
+                
+                <!-- Vivid Glowing Beads (Bigger and Brighter) -->
+                <ItemsControl Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Grid}}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1" Columns="36"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Ellipse Width="10" Height="10" Margin="0,35,0,0" CacheMode="BitmapCache">
+                                <Ellipse.Effect>
+                                    <DropShadowEffect BlurRadius="8" Opacity="0.8" ShadowDepth="0" Color="White"/>
+                                </Ellipse.Effect>
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <Setter Property="Fill" Value="Gold"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding}" Value="1"><Setter Property="Fill" Value="#EF4444"/></DataTrigger>
+                                            <DataTrigger Binding="{Binding}" Value="2"><Setter Property="Fill" Value="#3B82F6"/></DataTrigger>
+                                            <EventTrigger RoutedEvent="Loaded">
+                                                <BeginStoryboard>
+                                                    <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.3" To="1" Duration="0:0:1.5"/>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </EventTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                    <ItemsControl.ItemsSource>
+                        <Int32Collection>1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0</Int32Collection>
+                    </ItemsControl.ItemsSource>
+                </ItemsControl>
+
+
+                <!-- Vivid Pulsing Crescent & Stars -->
+                <TextBlock x:Name="GCrescent" Text="🌙" FontSize="56" Canvas.Right="120" Canvas.Top="10" Foreground="Gold" CacheMode="BitmapCache">
+                    <TextBlock.Effect>
+                        <DropShadowEffect BlurRadius="30" Color="Gold" Opacity="0.8" ShadowDepth="0"/>
+                    </TextBlock.Effect>
+                </TextBlock>
+                <TextBlock Text="⭐" FontSize="30" Canvas.Right="190" Canvas.Top="50" Foreground="Gold" Opacity="0.8">
+                    <TextBlock.Effect>
+                        <DropShadowEffect BlurRadius="15" Color="Gold" Opacity="0.5" ShadowDepth="0"/>
+                    </TextBlock.Effect>
+                    <TextBlock.Triggers>
+                        <EventTrigger RoutedEvent="Loaded">
+                            <BeginStoryboard>
+                                <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.4" To="1" Duration="0:0:2.5"/>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                    </TextBlock.Triggers>
+                </TextBlock>
+            </Canvas>
+        </Grid>
+        
+        <!-- Snackbar Notification System -->
+        <Border x:Name="SnackbarBorder" Grid.RowSpan="2" HorizontalAlignment="Center" VerticalAlignment="Top" 
+                Margin="0,-100,0,0" Padding="20,15" Background="#323232" CornerRadius="8"
+                IsHitTestVisible="False" Panel.ZIndex="999">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="10" ShadowDepth="3" Opacity="0.3" Color="Black"/>
+            </Border.Effect>
+            <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="SnackbarIcon" Text="ℹ️" Foreground="White" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                <TextBlock x:Name="SnackbarMessage" Text="رسالة..." Foreground="White" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

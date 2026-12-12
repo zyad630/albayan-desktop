@@ -1,0 +1,36 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:converters="clr-namespace:CenterManagmentSystem.Converters"
+                    xmlns:generic="clr-namespace:CenterManagmentSystem.Generic">
+    
+    <generic:RamadanVisibilityConverter x:Key="RamadanVisibilityConverter"/>
+    
+    <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+    <converters:StatusTranslationConverter x:Key="StatusTranslationConverter"/>
+    <converters:BooleanTranslationConverter x:Key="BooleanTranslationConverter"/>
+    <converters:InverseBooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter"/>
+    <converters:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
+    <converters:PaymentMethodConverter x:Key="PaymentMethodConverter"/>
+    <converters:CourseTypeConverter x:Key="CourseTypeConverter"/>
+    <converters:InstallmentStateConverter x:Key="InstallmentStateConverter"/>
+    <converters:InstallmentTextConverter x:Key="InstallmentTextConverter"/>
+    <converters:InstallmentStatusFilterConverter x:Key="InstallmentStatusFilterConverter"/>
+    <converters:InstallmentStatusColorConverter x:Key="InstallmentStatusColorConverter"/>
+    <converters:ZeroToVisibilityConverter x:Key="ZeroToVisibilityConverter"/>
+    <converters:ZeroToInvertedVisibilityConverter x:Key="ZeroToInvertedVisibilityConverter"/>
+    <converters:BooleanAndToVisibilityConverter x:Key="BooleanAndToVisibilityConverter"/>
+    <converters:BooleanAndInverterToVisibilityConverter x:Key="BooleanAndInverterToVisibilityConverter"/>
+    <converters:EqualityToVisibilityConverter x:Key="EqualityToVisibilityConverter"/>
+    <converters:PrivacyMaskMultiConverter x:Key="PrivacyMaskMultiConverter"/>
+    <converters:PaymentMethodIconConverter x:Key="PaymentMethodIconConverter"/>
+    <converters:PrivacyIconConverter x:Key="PrivacyIconConverter"/>
+    <converters:ReportTypeConverter x:Key="ReportTypeConverter"/>
+    <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
+    <converters:NumericToVisibilityConverter x:Key="NumericToVisibilityConverter"/>
+    <converters:NotNullToVisibilityConverter x:Key="NotNullToVisibilityConverter"/>
+    <converters:StringNotEmptyToVisibilityConverter x:Key="StringNotEmptyToVisibilityConverter"/>
+    <converters:SyncEntityTypeConverter x:Key="SyncEntityTypeConverter"/>
+    <converters:SyncActionTypeConverter x:Key="SyncActionTypeConverter"/>
+    <converters:SyncItemDetailConverter x:Key="SyncItemDetailConverter"/>
+
+</ResourceDictionary>

@@ -1,0 +1,158 @@
+<UserControl x:Class="CenterManagmentSystem.Views.CourseReportView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:viewModels="clr-namespace:CenterManagmentSystem.ViewModels"
+             mc:Ignorable="d" 
+             d:DataContext="{d:DesignInstance Type=viewModels:CourseReportViewModel}"
+             d:DesignHeight="650" d:DesignWidth="1000"
+             FlowDirection="RightToLeft">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,15">
+            <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource MainText}" DockPanel.Dock="Right"/>
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                <Button Content="رجوع" Command="{Binding GoBackCommand}" Style="{DynamicResource SecondaryButtonStyle}" Width="90" Margin="0,0,10,0"/>
+                <Button Content="طباعة" Command="{Binding PrintReportCommand}" Style="{DynamicResource ActionButtonStyle}" Width="90" Margin="0,0,10,0"/>
+                <Button Content="إكسيل" Command="{Binding ExportExcelCommand}" Style="{DynamicResource ModernButtonStyle}" Background="#1D6F42" Foreground="White" Width="90" Margin="0,0,10,0"/>
+                <Button Content="تحديث" Command="{Binding LoadAsyncCommand}" Style="{DynamicResource ModernButtonStyle}" Background="{DynamicResource AccentColor}" Width="90"/>
+            </StackPanel>
+        </DockPanel>
+
+        <Border Grid.Row="1" Background="{DynamicResource CardBackground}" CornerRadius="10" Padding="15" Margin="0,0,0,15">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="15" Color="Black" Opacity="0.05" ShadowDepth="2"/>
+            </Border.Effect>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="عدد الطلاب" Foreground="{DynamicResource SecondaryText}"/>
+                    <TextBlock Text="{Binding TotalStudents}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource MainText}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1">
+                    <TextBlock Text="بدأت" Foreground="{DynamicResource SecondaryText}"/>
+                    <TextBlock Text="{Binding CourseStartDate, StringFormat=yyyy-MM-dd}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource MainText}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="المتأخرين" Foreground="{DynamicResource SecondaryText}"/>
+                    <TextBlock Text="{Binding OverdueStudentsCount}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="3">
+                    <TextBlock Text="الخالصين" Foreground="{DynamicResource SecondaryText}"/>
+                    <TextBlock Text="{Binding PaidStudentsCount}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Background="{DynamicResource CardBackground}" CornerRadius="10" Padding="10" Margin="0,0,0,10">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="السابق" Command="{Binding PrevPageCommand}" Style="{DynamicResource SecondaryButtonStyle}" Width="80" Margin="0,0,8,0"/>
+                    <TextBlock Text="{Binding CurrentPage}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                    <TextBlock Text="/" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                    <TextBlock Text="{Binding TotalPages}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <Button Content="التالي" Command="{Binding NextPageCommand}" Style="{DynamicResource SecondaryButtonStyle}" Width="80" Margin="0,0,12,0"/>
+
+                    <TextBlock Text="حجم الصفحة" Foreground="{DynamicResource SecondaryText}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <ComboBox SelectedValue="{Binding PageSize}" Width="90" SelectedValuePath="Content" Margin="0,0,12,0">
+                        <ComboBoxItem Content="50"/>
+                        <ComboBoxItem Content="100"/>
+                        <ComboBoxItem Content="200"/>
+                        <ComboBoxItem Content="500"/>
+                    </ComboBox>
+
+                    <TextBlock Text="الإجمالي:" Foreground="{DynamicResource SecondaryText}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBlock Text="{Binding TotalRows}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+            <TabControl Grid.Row="1" Background="Transparent" SelectedIndex="{Binding SelectedTabIndex}">
+            <TabItem Header="الكل">
+                <DataGrid ItemsSource="{Binding AllStudents}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" Style="{DynamicResource {x:Type DataGrid}}"
+                          VirtualizingPanel.IsVirtualizing="True"
+                          VirtualizingPanel.VirtualizationMode="Recycling"
+                          VirtualizingPanel.ScrollUnit="Item"
+                          ScrollViewer.HorizontalScrollBarVisibility="Visible">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="م" Binding="{Binding SequenceNumber}" Width="50"/>
+                        <DataGridTextColumn Header="الاسم" Binding="{Binding StudentName}" Width="250"/>
+                        <DataGridTextColumn Header="الهاتف" Binding="{Binding Phone}" Width="130"/>
+                        <DataGridTextColumn Header="📍 العنوان" Binding="{Binding Address}" Width="150"/>
+                        <DataGridTextColumn Header="ولي الأمر" Binding="{Binding ParentPhone}" Width="130"/>
+                        <DataGridTextColumn Header="الرقم القومي" Binding="{Binding NationalId}" Width="140"/>
+                        <DataGridTextColumn Header="البداية" Binding="{Binding StartDate, StringFormat=yyyy-MM-dd}" Width="110"/>
+                        <DataGridTextColumn Header="الإجمالي" Binding="{Binding TotalAgreed, StringFormat=N2}" Width="110"/>
+                        <DataGridTextColumn Header="المدفوع" Binding="{Binding TotalPaid, StringFormat=N2}" Width="110"/>
+                        <DataGridTextColumn Header="المتبقي" Binding="{Binding Remaining, StringFormat=N2}" Width="110"/>
+                        <DataGridTextColumn Header="فاضل له" Binding="{Binding RemainingInstallmentsCount}" Width="70"/>
+                        <DataGridTextColumn Header="رقم القسط" Binding="{Binding NextInstallmentNumber}" Width="70"/>
+                        <DataGridTextColumn Header="قيمة القسط" Binding="{Binding InstallmentAmount, StringFormat=N2}" Width="100"/>
+                        <DataGridTextColumn Header="المتبقي من القسط" Binding="{Binding NextInstallmentRemaining, StringFormat=N2}" Width="110"/>
+                        <DataGridTextColumn Header="متأخر" Binding="{Binding OverdueInstallmentsCount}" Width="70"/>
+                        <DataGridTextColumn Header="أقرب قسط" Binding="{Binding NextDueDate, StringFormat=yyyy-MM-dd}" Width="110"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <TabItem Header="المتأخرين">
+                <DataGrid ItemsSource="{Binding OverdueStudents}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" Style="{DynamicResource {x:Type DataGrid}}"
+                          VirtualizingPanel.IsVirtualizing="True"
+                          VirtualizingPanel.VirtualizationMode="Recycling"
+                          VirtualizingPanel.ScrollUnit="Item"
+                          ScrollViewer.HorizontalScrollBarVisibility="Visible">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="م" Binding="{Binding SequenceNumber}" Width="50"/>
+                        <DataGridTextColumn Header="الاسم" Binding="{Binding StudentName}" Width="200"/>
+                        <DataGridTextColumn Header="الهاتف" Binding="{Binding Phone}" Width="130"/>
+                        <DataGridTextColumn Header="متأخر" Binding="{Binding OverdueInstallmentsCount}" Width="70"/>
+                        <DataGridTextColumn Header="قيمة القسط" Binding="{Binding InstallmentAmount, StringFormat=N2}" Width="100"/>
+                        <DataGridTextColumn Header="المتبقي من القسط" Binding="{Binding NextInstallmentRemaining, StringFormat=N2}" Width="110"/>
+                        <DataGridTextColumn Header="أقرب قسط" Binding="{Binding NextDueDate, StringFormat=yyyy-MM-dd}" Width="110"/>
+                        <DataGridTextColumn Header="المتبقي" Binding="{Binding Remaining, StringFormat=N2}" Width="110"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <TabItem Header="الخالصين">
+                <DataGrid ItemsSource="{Binding PaidStudents}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" Style="{DynamicResource {x:Type DataGrid}}"
+                          VirtualizingPanel.IsVirtualizing="True"
+                          VirtualizingPanel.VirtualizationMode="Recycling"
+                          VirtualizingPanel.ScrollUnit="Item"
+                          ScrollViewer.HorizontalScrollBarVisibility="Visible">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="م" Binding="{Binding SequenceNumber}" Width="50"/>
+                        <DataGridTextColumn Header="الاسم" Binding="{Binding StudentName}" Width="200"/>
+                        <DataGridTextColumn Header="الهاتف" Binding="{Binding Phone}" Width="130"/>
+                        <DataGridTextColumn Header="المدفوع" Binding="{Binding TotalPaid, StringFormat=N2}" Width="110"/>
+                        <DataGridTextColumn Header="المتبقي" Binding="{Binding Remaining, StringFormat=N2}" Width="110"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+            </TabControl>
+        </Grid>
+
+        <ProgressBar Grid.Row="2" IsIndeterminate="True" Width="200" Height="4" VerticalAlignment="Top" HorizontalAlignment="Center"
+                     Visibility="{Binding IsLoading, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+    </Grid>
+</UserControl>

@@ -1,0 +1,650 @@
+<UserControl x:Class="CenterManagmentSystem.Views.DailyCashView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:viewModels="clr-namespace:CenterManagmentSystem.ViewModels"
+             xmlns:generic="clr-namespace:CenterManagmentSystem.Generic"
+             xmlns:converters="clr-namespace:CenterManagmentSystem.Converters"
+             mc:Ignorable="d" 
+             d:DataContext="{d:DesignInstance Type=viewModels:DailyCashViewModel}"
+             d:DesignHeight="600" d:DesignWidth="900">
+    <UserControl.Resources>
+        <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+        <generic:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
+        <converters:PrivacyMaskConverter x:Key="PrivacyMaskConverter"/>
+        <converters:PrivacyMaskMultiConverter x:Key="PrivacyMaskMultiConverter"/>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="20,10,20,30">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/> <!-- Summary Cards -->
+                <RowDefinition Height="Auto"/> <!-- Action Bar & Form -->
+                <RowDefinition Height="*" MinHeight="450"/>    <!-- Transactions List - MinHeight ensures it doesn't disappear -->
+            </Grid.RowDefinitions>
+            
+            <!-- Rest of the grid content stays the same -->
+
+        <!-- 1. Header: Summary DashBoard -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,25">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Treasury Card (Cash) -->
+                <Border Grid.Column="0" Background="{DynamicResource CardBackground}" CornerRadius="16" Padding="20" Margin="0,0,12,0" BorderBrush="#E2E8F0" BorderThickness="1">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="20" Color="Black" Opacity="0.04" ShadowDepth="4" Direction="270"/>
+                    </Border.Effect>
+                    <StackPanel>
+                        <Grid Margin="0,0,0,15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Background="#ECFDF5" Width="42" Height="42" CornerRadius="12">
+                                <TextBlock Text="🏦" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="20"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
+                                <TextBlock Text="الخزنة (نقدي)" Foreground="#065F46" FontSize="12" FontWeight="SemiBold"/>
+                                <TextBlock Text="متوفر فعلياً" FontSize="10" Foreground="#10B981" Opacity="0.8"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock FontSize="28" FontWeight="ExtraBold" Foreground="#047857">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                    <Setter Property="Text">
+                                        <Setter.Value>
+                                            <MultiBinding Converter="{StaticResource PrivacyMaskMultiConverter}">
+                                                <Binding Path="TreasuryBalance" />
+                                                <Binding Path="IsPrivacyMode" />
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <!-- Wallet Card (Digital) -->
+                <Border Grid.Column="1" Background="{DynamicResource CardBackground}" CornerRadius="16" Padding="20" Margin="4,0,12,0" BorderBrush="#E2E8F0" BorderThickness="1">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="20" Color="Black" Opacity="0.04" ShadowDepth="4" Direction="270"/>
+                    </Border.Effect>
+                    <StackPanel>
+                        <Grid Margin="0,0,0,15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Background="#EFF6FF" Width="42" Height="42" CornerRadius="12">
+                                <TextBlock Text="📱" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="20"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
+                                <TextBlock Text="محفظة (ديجيتال)" Foreground="#1E40AF" FontSize="12" FontWeight="SemiBold"/>
+                                <TextBlock Text="كاش / فيزا / بنك" FontSize="10" Foreground="#3B82F6" Opacity="0.8"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock FontSize="28" FontWeight="ExtraBold" Foreground="#1D4ED8">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                    <Setter Property="Text">
+                                        <Setter.Value>
+                                            <MultiBinding Converter="{StaticResource PrivacyMaskMultiConverter}">
+                                                <Binding Path="WalletBalance" />
+                                                <Binding Path="IsPrivacyMode" />
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <!-- Expense Card -->
+                <Border Grid.Column="2" Background="{DynamicResource CardBackground}" CornerRadius="16" Padding="20" Margin="4,0,12,0" BorderBrush="#E2E8F0" BorderThickness="1">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="20" Color="Black" Opacity="0.04" ShadowDepth="4" Direction="270"/>
+                    </Border.Effect>
+                    <StackPanel>
+                        <Grid Margin="0,0,0,15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Background="#FEF2F2" Width="42" Height="42" CornerRadius="12">
+                                <TextBlock Text="💸" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="20"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
+                                <TextBlock Text="المصروفات" Foreground="#991B1B" FontSize="12" FontWeight="SemiBold"/>
+                                <TextBlock Text="إجمالي الصرف" FontSize="10" Foreground="#EF4444" Opacity="0.8"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock FontSize="28" FontWeight="ExtraBold" Foreground="#B91C1C">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                    <Setter Property="Text">
+                                        <Setter.Value>
+                                            <MultiBinding Converter="{StaticResource PrivacyMaskMultiConverter}">
+                                                <Binding Path="TotalExpense" />
+                                                <Binding Path="IsPrivacyMode" />
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <!-- Total Liquidity Card -->
+                <Border Grid.Column="3" Background="#1E293B" CornerRadius="16" Padding="20" Margin="4,0,0,0">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="25" Color="Black" Opacity="0.15" ShadowDepth="10" Direction="270"/>
+                    </Border.Effect>
+                    <StackPanel>
+                        <Grid Margin="0,0,0,15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Background="#334155" Width="42" Height="42" CornerRadius="12">
+                                <TextBlock Text="📊" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="20"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
+                                <TextBlock Text="إجمالي السيولة" Foreground="#F8FAFC" FontSize="12" FontWeight="SemiBold"/>
+                                <TextBlock Text="صافي الرصيد" FontSize="10" Foreground="#94A3B8" Opacity="0.8"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock FontSize="28" FontWeight="ExtraBold" Foreground="White">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                    <Setter Property="Text">
+                                        <Setter.Value>
+                                            <MultiBinding Converter="{StaticResource PrivacyMaskMultiConverter}">
+                                                <Binding Path="NetBalance" />
+                                                <Binding Path="IsPrivacyMode" />
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Course Specific Smart Summary -->
+            <Grid Visibility="{Binding IsCourseFilterActive, Converter={StaticResource BooleanToVisibilityConverter}}" Margin="0,15,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Course Total agreed -->
+                <Border Grid.Column="0" Background="#FFFBEB" CornerRadius="16" Padding="15" Margin="0,0,12,0" BorderBrush="#FEF3C7" BorderThickness="1.5">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Background="#FEF3C7" Width="38" Height="38" CornerRadius="10">
+                            <TextBlock Text="🎓" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="18"/>
+                        </Border>
+                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="إجمالي الاتفاق (دورة)" Foreground="#92400E" FontSize="11" FontWeight="Bold"/>
+                            <TextBlock FontSize="20" FontWeight="ExtraBold" Foreground="#B45309">
+                                 <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                        <Setter Property="Text">
+                                            <Setter.Value>
+                                                <MultiBinding Converter="{StaticResource PrivacyMaskMultiConverter}">
+                                                    <Binding Path="CourseTotalAgreed" />
+                                                    <Binding Path="IsPrivacyMode" />
+                                                </MultiBinding>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Course Paid -->
+                <Border Grid.Column="1" Background="#F0FDF4" CornerRadius="16" Padding="15" Margin="4,0,12,0" BorderBrush="#DCFCE7" BorderThickness="1.5">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Background="#DCFCE7" Width="38" Height="38" CornerRadius="10">
+                            <TextBlock Text="✅" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="18"/>
+                        </Border>
+                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="تم تحصيله للدورة" Foreground="#166534" FontSize="11" FontWeight="Bold"/>
+                            <TextBlock FontSize="20" FontWeight="ExtraBold" Foreground="#15803D">
+                                 <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                        <Setter Property="Text">
+                                            <Setter.Value>
+                                                <MultiBinding Converter="{StaticResource PrivacyMaskMultiConverter}">
+                                                    <Binding Path="CourseTotalPaid" />
+                                                    <Binding Path="IsPrivacyMode" />
+                                                </MultiBinding>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Course Remaining (Expected) -->
+                <Border Grid.Column="2" Background="#FFF1F2" CornerRadius="16" Padding="15" Margin="4,0,0,0" BorderBrush="#FFE4E6" BorderThickness="1.5">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Background="#FFE4E6" Width="38" Height="38" CornerRadius="10">
+                            <TextBlock Text="⏳" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="18"/>
+                        </Border>
+                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="متبقي للتحصيل (بره)" Foreground="#9F1239" FontSize="11" FontWeight="Bold"/>
+                            <TextBlock FontSize="20" FontWeight="ExtraBold" Foreground="#E11D48">
+                                 <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                        <Setter Property="Text">
+                                            <Setter.Value>
+                                                <MultiBinding Converter="{StaticResource PrivacyMaskMultiConverter}">
+                                                    <Binding Path="CourseTotalRemaining" />
+                                                    <Binding Path="IsPrivacyMode" />
+                                                </MultiBinding>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+
+        <!-- 2. Action Bar & Registration Form -->
+        <Border Grid.Row="1" Background="{DynamicResource CardBackground}" CornerRadius="16" Padding="25" Margin="0,0,0,25">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="15" Color="Black" Opacity="0.04" ShadowDepth="4" Direction="270"/>
+            </Border.Effect>
+            <StackPanel>
+                <!-- Filter Section -->
+                <Grid Margin="0,0,0,20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/> <!-- Period -->
+                        <ColumnDefinition Width="15"/>
+                        <ColumnDefinition Width="Auto"/> <!-- From -->
+                        <ColumnDefinition Width="15"/>
+                        <ColumnDefinition Width="Auto"/> <!-- To -->
+                        <ColumnDefinition Width="15"/>
+                        <ColumnDefinition Width="Auto"/> <!-- Search -->
+                        <ColumnDefinition Width="*"/>    <!-- Filter -->
+                        <ColumnDefinition Width="Auto"/> <!-- Show Voided -->
+                        <ColumnDefinition Width="15"/>
+                        <ColumnDefinition Width="Auto"/> <!-- Privacy -->
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Period Selector -->
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="📅 عرض حسب" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SubText}" Margin="0,0,0,8"/>
+                        <ComboBox ItemsSource="{Binding PeriodOptions}" 
+                                  SelectedValuePath="Key" DisplayMemberPath="Value"
+                                  SelectedValue="{Binding SelectedPeriod}"
+                                  Width="120" Height="40" Style="{DynamicResource ModernComboBox}"/>
+                    </StackPanel>
+
+                    <!-- From Date -->
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="من تاريخ" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SubText}" Margin="0,0,0,8"/>
+                        <DatePicker SelectedDate="{Binding StartDate}" Width="140" Height="40" VerticalContentAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- To Date -->
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="إلى تاريخ" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SubText}" Margin="0,0,0,8"/>
+                        <DatePicker SelectedDate="{Binding EndDate}" Width="140" Height="40" VerticalContentAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="6">
+                        <TextBlock Text="🔍 بحث برقم الإيصال" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SubText}" Margin="0,0,0,8"/>
+                        <TextBox Text="{Binding SearchReceiptNumber, UpdateSourceTrigger=PropertyChanged}" Width="150" Height="40" Style="{DynamicResource ModernTextBox}" Tag="إدخال رقم الإيصال..."/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="7" Margin="15,0,0,0">
+                        <TextBlock Text="📁 تصفية حسب الدورة" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SubText}" Margin="0,0,0,8"/>
+                        <ComboBox ItemsSource="{Binding Courses}" 
+                                  SelectedItem="{Binding SelectedCourseFilter}"
+                                  DisplayMemberPath="Name"
+                                  Width="220" Height="40"
+                                  Style="{DynamicResource ModernComboBox}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="9" VerticalAlignment="Bottom" Margin="10,0,0,0">
+                         <CheckBox IsChecked="{Binding ShowVoided}" Content="عرض الملغى" VerticalAlignment="Center" Margin="0,0,0,10" FontWeight="SemiBold"/>
+                    </StackPanel>
+
+                    <Button Grid.Column="10" Command="{Binding TogglePrivacyCommand}" Background="Transparent" BorderThickness="0" VerticalAlignment="Bottom" Height="40" Margin="10,0,0,0" ToolTip="وضع الخصوصية">
+                        <TextBlock FontSize="20" Foreground="{DynamicResource SubText}" Text="{Binding IsPrivacyMode, Converter={StaticResource PrivacyIconConverter}, FallbackValue='👁'}"/>
+                    </Button>
+                </Grid>
+
+                <Separator Background="#F1F5F9" Margin="0,5,0,20" Height="1"/>
+
+                <!-- Entry Form -->
+                <Grid Visibility="{Binding CanAddExpense, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/> <!-- Type -->
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="Auto"/> <!-- Method -->
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="130"/>  <!-- Amount -->
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="220"/>  <!-- Course Selection -->
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="*"/>    <!-- Title -->
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="Auto"/> <!-- Button -->
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Type Selector -->
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="نوع الحركة" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SubText}" Margin="0,0,0,10"/>
+                        <StackPanel Orientation="Horizontal" Height="40">
+                            <RadioButton GroupName="EntryType" Content="إيراد ➕" IsChecked="{Binding IsEntryIncome}" Style="{DynamicResource ToggleRadioButtonStyle}" Width="85"/>
+                            <RadioButton GroupName="EntryType" Content="صرف ➖" IsChecked="{Binding IsEntryIncome, Converter={StaticResource InverseBooleanConverter}}" Style="{DynamicResource ToggleRadioButtonStyle}" Width="85" Margin="5,0,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Method Selector -->
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="طريقة الدفع" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SubText}" Margin="0,0,0,10"/>
+                        <StackPanel Orientation="Horizontal" Height="40">
+                            <RadioButton GroupName="EntryMethod" Content="نقدي 💵" IsChecked="{Binding IsEntryDigital, Converter={StaticResource InverseBooleanConverter}}" Style="{DynamicResource ToggleRadioButtonStyle}" Width="85"/>
+                            <RadioButton GroupName="EntryMethod" Content="ديجيتال 📱" IsChecked="{Binding IsEntryDigital}" Style="{DynamicResource ToggleRadioButtonStyle}" Width="85" Margin="5,0,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Amount -->
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="المبلغ" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SubText}" Margin="0,0,0,10"/>
+                        <TextBox Text="{Binding NewEntryAmount, UpdateSourceTrigger=PropertyChanged}" Height="40" Style="{DynamicResource ModernTextBox}" FontWeight="Bold" FontSize="15" Foreground="{DynamicResource AccentColor}"/>
+                    </StackPanel>
+
+                    <!-- Relation to Course -->
+                    <StackPanel Grid.Column="6">
+                        <TextBlock Text="ربط بدورة (اختياري)" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SubText}" Margin="0,0,0,10"/>
+                        <ComboBox ItemsSource="{Binding Courses}" 
+                                  SelectedItem="{Binding NewEntryCourse}"
+                                  DisplayMemberPath="Name"
+                                  Height="40"
+                                  Style="{DynamicResource ModernComboBox}"/>
+                    </StackPanel>
+
+                    <!-- Title -->
+                    <StackPanel Grid.Column="8">
+                        <TextBlock Text="البيان / التفاصيل" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SubText}" Margin="0,0,0,10"/>
+                        <TextBox Text="{Binding NewEntryTitle, UpdateSourceTrigger=PropertyChanged}"
+                                 Height="54"
+                                 MinWidth="260"
+                                 Style="{DynamicResource ModernTextBox}"
+                                 VerticalContentAlignment="Center"
+                                 Padding="12,8"
+                                 TextWrapping="Wrap"
+                                 AcceptsReturn="True"/>
+                    </StackPanel>
+
+                    <Button Grid.Column="10" Content="تسـجيل الحركة" Command="{Binding AddEntryCommand}" Width="110" Height="50" VerticalAlignment="Bottom"
+                            Style="{DynamicResource ActionButtonStyle}" FontWeight="Bold" FontSize="13"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- 3. Transactions List -->
+        <Grid Grid.Row="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Margin="5,0,5,15">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="📋 سجل حركات اليوم" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource MainText}" VerticalAlignment="Center" Margin="0,0,30,0"/>
+                    <RadioButton Content="الكل" Command="{Binding FilterTransactionsCommand}" CommandParameter="All" IsChecked="True" Style="{DynamicResource ToggleRadioButtonStyle}" Width="100" Height="38"/>
+                    <RadioButton Content="واردات 📥" Command="{Binding FilterTransactionsCommand}" CommandParameter="Income" Style="{DynamicResource ToggleRadioButtonStyle}" Width="110" Height="38" Margin="8,0"/>
+                    <RadioButton Content="مصروفات 📤" Command="{Binding FilterTransactionsCommand}" CommandParameter="Expense" Style="{DynamicResource ToggleRadioButtonStyle}" Width="110" Height="38"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Custom Range for Printing (Optional) -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,15,0">
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Text="من" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource SubText}" HorizontalAlignment="Center"/>
+                            <DatePicker SelectedDate="{Binding PrintFromDate}" Width="120" Height="32" VerticalContentAlignment="Center" FontSize="11"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="إلى" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource SubText}" HorizontalAlignment="Center"/>
+                            <DatePicker SelectedDate="{Binding PrintToDate}" Width="120" Height="32" VerticalContentAlignment="Center" FontSize="11"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Button Command="{Binding ExportExcelCommand}" Style="{DynamicResource SecondaryButtonStyle}" Margin="0,0,10,0" Width="100" Height="38" FontWeight="SemiBold" VerticalAlignment="Bottom">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="📊" Margin="0,0,8,0"/>
+                            <TextBlock Text="Excel"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding PrintReportCommand}" Style="{DynamicResource ActionButtonStyle}" Width="140" Height="38" FontWeight="SemiBold" VerticalAlignment="Bottom">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🖨️" Margin="0,0,8,0"/>
+                            <TextBlock Text="طباعة التقرير"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <Border Grid.Row="1" Background="{DynamicResource CardBackground}" CornerRadius="16" ClipToBounds="True">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="20" Color="Black" Opacity="0.05" ShadowDepth="4" Direction="270"/>
+                </Border.Effect>
+                <DataGrid ItemsSource="{Binding FilteredTransactions}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                          Style="{DynamicResource {x:Type DataGrid}}"
+                          GridLinesVisibility="Horizontal" RowHeight="52"
+                          VirtualizingPanel.IsVirtualizing="True"
+                          VirtualizingPanel.VirtualizationMode="Recycling"
+                          VirtualizingPanel.ScrollUnit="Pixel"
+                          EnableRowVirtualization="True"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsVoided}" Value="True">
+                                    <Setter Property="Opacity" Value="0.4"/>
+                                    <Setter Property="FontStyle" Value="Italic"/>
+                                    <Setter Property="Background" Value="#F1F5F9"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
+                    <DataGrid.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="إلغاء السجل (Void)" 
+                                      Command="{Binding DataContext.DeleteTransactionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                      CommandParameter="{Binding SelectedItem, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                      Visibility="{Binding IsVoided, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Inverse}">
+                                <MenuItem.Icon>
+                                    <TextBlock Text="❌" VerticalAlignment="Center"/>
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="استعادة السجل (Restore)" 
+                                      Command="{Binding DataContext.RestoreTransactionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                      CommandParameter="{Binding SelectedItem, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                      Visibility="{Binding IsVoided, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <MenuItem.Icon>
+                                    <TextBlock Text="🔄" VerticalAlignment="Center"/>
+                                </MenuItem.Icon>
+                            </MenuItem>
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="النوع" Width="110">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="10" Padding="12,4" HorizontalAlignment="Center">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsIncome}" Value="True"><Setter Property="Background" Value="#ECFDF5"/></DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsIncome}" Value="False"><Setter Property="Background" Value="#FEF2F2"/></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock FontWeight="Bold" FontSize="11">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsIncome}" Value="True"><Setter Property="Text" Value="وارد 📥"/><Setter Property="Foreground" Value="#059669"/></DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsIncome}" Value="False"><Setter Property="Text" Value="مصروف 📤"/><Setter Property="Foreground" Value="#DC2626"/></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTextColumn Header="رقم الإيصال" Binding="{Binding ReceiptNumber}" Width="140">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                    <Setter Property="HorizontalAlignment" Value="Center"/>
+                                    <Setter Property="FontWeight" Value="Bold"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource MainText}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="التاريخ / الوقت" Binding="{Binding Time, StringFormat='yyyy/MM/dd hh:mm tt'}" Width="180">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                    <Setter Property="HorizontalAlignment" Value="Center"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource SubText}"/>
+                                    <Setter Property="FontSize" Value="11"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTemplateColumn Header="وسيلة الدفع" Width="100">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border HorizontalAlignment="Center" VerticalAlignment="Center" 
+                                            Background="{DynamicResource BackgroundBrush}" CornerRadius="6" Padding="8,4">
+                                        <TextBlock Text="{Binding IsPhysical, Converter={StaticResource PaymentMethodIconConverter}}" FontSize="16"/>
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTextColumn Header="البيان" Binding="{Binding Title}" Width="Auto" MinWidth="450">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="Padding" Value="15,0"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource MainText}"/>
+                                    <Setter Property="TextTrimming" Value="None"/>
+                                    <Setter Property="TextWrapping" Value="NoWrap"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTemplateColumn Header="المبلغ" Width="140">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock FontWeight="ExtraBold" FontSize="15" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,20,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                <Setter Property="Text">
+                                                    <Setter.Value>
+                                                        <MultiBinding Converter="{StaticResource PrivacyMaskMultiConverter}">
+                                                            <Binding Path="Amount" />
+                                                            <Binding Path="DataContext.IsPrivacyMode" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                                                        </MultiBinding>
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsIncome}" Value="True"><Setter Property="Foreground" Value="#047857"/></DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsIncome}" Value="False"><Setter Property="Foreground" Value="#B91C1C"/></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTextColumn Header="المستخدم" Binding="{Binding User}" Width="120">
+                             <DataGridTextColumn.ElementStyle>
+                                 <Style TargetType="TextBlock">
+                                     <Setter Property="VerticalAlignment" Value="Center"/>
+                                     <Setter Property="Foreground" Value="{DynamicResource SubText}"/>
+                                     <Setter Property="FontSize" Value="11"/>
+                                     <Setter Property="HorizontalAlignment" Value="Center"/>
+                                 </Style>
+                             </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <!-- Action Column (End/Left) -->
+                        <DataGridTemplateColumn Header="إجراء" Width="80">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Button Command="{Binding DataContext.DeleteTransactionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"
+                                                VerticalAlignment="Center" HorizontalAlignment="Center"
+                                                ToolTip="إلغاء الحركة المالية"
+                                                Visibility="{Binding IsVoided, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Inverse}">
+                                            <Border Background="#FFF1F2" Width="32" Height="32" CornerRadius="8">
+                                                <TextBlock Text="🗑️" FontSize="14" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </Button>
+
+                                        <Button Command="{Binding DataContext.RestoreTransactionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"
+                                                VerticalAlignment="Center" HorizontalAlignment="Center"
+                                                ToolTip="استعادة الحركة المالية"
+                                                Visibility="{Binding IsVoided, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                            <Border Background="#F0FDF4" Width="32" Height="32" CornerRadius="8">
+                                                <TextBlock Text="🔄" FontSize="14" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                            </Border>
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </Grid>
+
+        <ProgressBar Grid.Row="2" IsIndeterminate="True" Width="200" Height="3" VerticalAlignment="Top" Margin="0"
+                     Visibility="{Binding IsLoading, Converter={StaticResource BooleanToVisibilityConverter}}"
+                     Foreground="{DynamicResource PrimaryBrush}" BorderThickness="0" Background="Transparent"/>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

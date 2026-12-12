@@ -1,0 +1,129 @@
+<UserControl x:Class="CenterManagmentSystem.Views.ArchiveView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:viewModels="clr-namespace:CenterManagmentSystem.ViewModels"
+             mc:Ignorable="d" 
+             d:DataContext="{d:DesignInstance Type=viewModels:ArchiveViewModel}"
+             d:DesignHeight="600" d:DesignWidth="800"
+             FlowDirection="RightToLeft">
+    
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="الأرشيف" FontSize="24" FontWeight="Bold" Margin="0,0,0,20" Foreground="{DynamicResource MainText}"/>
+
+        <TabControl Grid.Row="1" BorderThickness="0" Background="Transparent" ItemContainerStyle="{DynamicResource ModernTabItemStyle}">
+            
+            <!-- Tab 1: Archived Courses -->
+            <TabItem Header="الدورات المحذوفة">
+                <Grid Margin="0,15,0,0">
+                    <Border Background="{DynamicResource CardBackground}" CornerRadius="10" Padding="0" ClipToBounds="True">
+                         <Border.Effect>
+                            <DropShadowEffect BlurRadius="15" Color="Black" Opacity="0.05" ShadowDepth="2"/>
+                        </Border.Effect>
+                        
+                        <DataGrid ItemsSource="{Binding ArchivedCourses}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" Style="{DynamicResource {x:Type DataGrid}}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="كود" Binding="{Binding Id}" Width="60"/>
+                                <DataGridTextColumn Header="الاسم" Binding="{Binding Name}" Width="*"/>
+                                <DataGridTextColumn Header="القسم" Binding="{Binding Category}" Width="150"/>
+                                <DataGridTextColumn Header="المستوى" Binding="{Binding Level}" Width="100"/>
+                                <DataGridTextColumn Header="السعر" Binding="{Binding DefaultPrice, StringFormat=N2}" Width="100"/>
+                                
+                                <DataGridTemplateColumn Width="220">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                <Button Content="استعادة" Command="{Binding DataContext.RestoreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                                        CommandParameter="{Binding}"
+                                                        Style="{DynamicResource ModernButtonStyle}" Background="{DynamicResource SuccessBrush}" 
+                                                        Padding="10,5" Margin="5" FontSize="12"/>
+
+                                                <Button Content="حذف نهائي" Command="{Binding DataContext.PermanentDeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                                        CommandParameter="{Binding}"
+                                                        Style="{DynamicResource ModernButtonStyle}" Background="#EF4444" 
+                                                        Padding="10,5" Margin="5" FontSize="12"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                    
+                    <TextBlock Text="لا توجد دورات في الأرشيف." 
+                               Visibility="{Binding ArchivedCourses.Count, Converter={StaticResource ZeroToInvertedVisibilityConverter}}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#A0AEC0" FontSize="16"/>
+                </Grid>
+            </TabItem>
+
+            <!-- Tab 2: Withdrawn Students -->
+            <TabItem Header="الطلاب المنسحبين">
+                <Grid Margin="0,15,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Filter Area -->
+                    <Border Grid.Row="0" Margin="0,0,0,15" Padding="15" Background="{DynamicResource CardBackground}" CornerRadius="8">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="اختر الدورة:" VerticalAlignment="Center" Margin="0,0,10,0" FontWeight="SemiBold"/>
+                            <ComboBox ItemsSource="{Binding AvailableCourses}" SelectedItem="{Binding SelectedCourseForWithdrawn}" 
+                                      DisplayMemberPath="Name" Width="300" Style="{DynamicResource ModernComboBoxStyle}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- List Area -->
+                    <Border Grid.Row="1" Background="{DynamicResource CardBackground}" CornerRadius="10" Padding="0" ClipToBounds="True">
+                         <Border.Effect>
+                            <DropShadowEffect BlurRadius="15" Color="Black" Opacity="0.05" ShadowDepth="2"/>
+                        </Border.Effect>
+                        <DataGrid ItemsSource="{Binding WithdrawnEnrollments}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" Style="{DynamicResource {x:Type DataGrid}}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="كود الطالب" Binding="{Binding Student.Code}" Width="100"/>
+                                <DataGridTextColumn Header="اسم الطالب" Binding="{Binding Student.Name}" Width="*"/>
+                                <DataGridTextColumn Header="تاريخ الانسحاب" Binding="{Binding ArchivedDate, StringFormat='yyyy/MM/dd'}" Width="110"/>
+                                <DataGridTextColumn Header="إجمالي الدورة" Binding="{Binding TotalAgreedPrice, StringFormat=N2}" Width="100"/>
+                                <DataGridTextColumn Header="المدفوع" Binding="{Binding TotalPaid, StringFormat=N2}" Width="100"/>
+                                <DataGridTextColumn Header="المتبقي (ديون)" Binding="{Binding RemainingBalance, StringFormat=N2}" Width="120" Foreground="#d32f2f"/>
+                                
+                                <DataGridTemplateColumn Width="150" Header="خيارات">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                <Button Content="استعادة" Command="{Binding DataContext.RestoreEnrollmentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                                        CommandParameter="{Binding}"
+                                                        Style="{DynamicResource ModernButtonStyle}" Background="{DynamicResource SuccessBrush}" 
+                                                        Padding="10,4" Margin="3" FontSize="11"/>
+
+                                                <Button Content="حذف نهائي" Command="{Binding DataContext.DeleteWithdrawnEnrollmentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                                        CommandParameter="{Binding}"
+                                                        Style="{DynamicResource ModernButtonStyle}" Background="#EF4444" 
+                                                        Padding="10,4" Margin="3" FontSize="11"/>
+                                             </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+
+                     <TextBlock Grid.Row="1" Text="لا يوجد طلاب منسحبين في هذه الدورة." 
+                               Visibility="{Binding WithdrawnEnrollments.Count, Converter={StaticResource ZeroToInvertedVisibilityConverter}}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#A0AEC0" FontSize="16"/>
+                </Grid>
+            </TabItem>
+
+        </TabControl>
+
+        <!-- Loading Indicator -->
+        <ProgressBar Grid.Row="1" IsIndeterminate="True" Width="200" Height="4" VerticalAlignment="Top" Margin="0,60,0,0"
+                     Visibility="{Binding IsLoading, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+    </Grid>
+</UserControl>

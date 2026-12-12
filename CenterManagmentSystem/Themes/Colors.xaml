@@ -1,0 +1,33 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Primary Brand Colors -->
+    <Color x:Key="PrimaryColor">#3B82F6</Color> <!-- Blue 500 -->
+    <Color x:Key="PrimaryDarkColor">#2563EB</Color> <!-- Blue 600 -->
+    <Color x:Key="SecondaryColor">#64748B</Color> <!-- Slate 500 -->
+    
+    <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource PrimaryColor}"/>
+    <SolidColorBrush x:Key="PrimaryDarkBrush" Color="{StaticResource PrimaryDarkColor}"/>
+    <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource SecondaryColor}"/>
+
+    <!-- Status Colors -->
+    <SolidColorBrush x:Key="SuccessBrush" Color="#10B981"/> <!-- Emerald 500 -->
+    <SolidColorBrush x:Key="WarningBrush" Color="#F59E0B"/> <!-- Amber 500 -->
+    <SolidColorBrush x:Key="DangerBrush" Color="#EF4444"/> <!-- Red 500 -->
+    <SolidColorBrush x:Key="InfoBrush" Color="#3B82F6"/> <!-- Blue 500 -->
+
+    <!-- Text Colors -->
+    <SolidColorBrush x:Key="MainText" Color="#1E293B"/> <!-- Slate 800 -->
+    <SolidColorBrush x:Key="SubText" Color="#64748B"/> <!-- Slate 500 -->
+    <SolidColorBrush x:Key="MutedText" Color="#94A3B8"/> <!-- Slate 400 -->
+    <SolidColorBrush x:Key="InverseText" Color="#FFFFFF"/>
+
+    <!-- Backgrounds -->
+    <SolidColorBrush x:Key="BackgroundLight" Color="#F8FAFC"/> <!-- Slate 50 -->
+    <SolidColorBrush x:Key="Surface" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="BorderLight" Color="#E2E8F0"/> <!-- Slate 200 -->
+    
+    <!-- UI Elements -->
+    <SolidColorBrush x:Key="InputBackground" Color="#F1F5F9"/> <!-- Slate 100 -->
+    
+</ResourceDictionary>

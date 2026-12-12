@@ -1,0 +1,222 @@
+<UserControl x:Class="CenterManagmentSystem.Views.StudentFormView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:viewModels="clr-namespace:CenterManagmentSystem.ViewModels"
+             mc:Ignorable="d" 
+             d:DataContext="{d:DesignInstance Type=viewModels:StudentFormViewModel}"
+             d:DesignHeight="450" d:DesignWidth="400">
+    <UserControl.Resources>
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Margin" Value="0,5,0,15"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#E0E0E0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
+                            <ScrollViewer x:Name="PART_ContentHost"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#2C3E50"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,5"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Border Background="{DynamicResource CardBackground}" Padding="30" CornerRadius="8" MaxWidth="600" Margin="20" HorizontalAlignment="Center" VerticalAlignment="Top">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="15" ShadowDepth="2" Opacity="0.1"/>
+        </Border.Effect>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="650">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <TextBlock Text="{Binding Title}" FontSize="24" FontWeight="Bold" Margin="0,0,0,25" Foreground="#2C3E50"/>
+
+            <!-- Form Fields -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="20"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/> 
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Row 0: Name & Code -->
+                <StackPanel Grid.Column="0" Grid.Row="0">
+                    <TextBlock Text="الاسم بالكامل"/>
+                    <TextBox Text="{Binding Student.Name, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Grid.Row="0">
+                    <TextBlock Text="كود الطالب"/>
+                    <TextBox Text="{Binding Student.Code, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+
+                <!-- Row 1: Student Phone & Parent Phone -->
+                <StackPanel Grid.Column="0" Grid.Row="1">
+                    <TextBlock Text="رقم الهاتف"/>
+                    <TextBox Text="{Binding Student.Phone, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Grid.Row="1">
+                     <TextBlock Text="رقم ولي الأمر"/>
+                     <TextBox Text="{Binding Student.ParentPhone, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel> 
+
+                <!-- Row 2: National ID & Address -->
+                <StackPanel Grid.Column="0" Grid.Row="2">
+                    <TextBlock Text="الرقم القومي"/>
+                    <TextBox Text="{Binding Student.NationalId, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Grid.Row="2">
+                    <TextBlock Text="العنوان"/>
+                    <TextBox Text="{Binding Student.Address, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+
+                <!-- Row 3: Call Center & Receptionist -->
+                <StackPanel Grid.Column="0" Grid.Row="3">
+                    <TextBlock Text="اسم مندوب الكول سنتر (Call Center)"/>
+                    <TextBox Text="{Binding Student.CallCenter, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Grid.Row="3">
+                    <TextBlock Text="موظف الاستقبال (Receptionist)"/>
+                    <TextBox Text="{Binding Student.Receptionist, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+
+                <!-- Row 4: Registration Date & Placeholder -->
+                <StackPanel Grid.Row="4" Grid.Column="0">
+                    <TextBlock Text="تاريخ التسجيل" Foreground="#059669"/>
+                    <DatePicker SelectedDate="{Binding Student.RegistrationDate}" Height="40" VerticalContentAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Row 5: Notes & Additional Details (Multiline) -->
+                <StackPanel Grid.Row="5" Grid.Column="0">
+                    <TextBlock Text="ملاحظات قصيرة"/>
+                    <TextBox Text="{Binding Student.Notes, UpdateSourceTrigger=PropertyChanged}" Height="80" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+                </StackPanel>
+                <StackPanel Grid.Row="5" Grid.Column="2">
+                    <TextBlock Text="تفاصيل إضافية للمتدرب"/>
+                    <TextBox Text="{Binding Student.Details, UpdateSourceTrigger=PropertyChanged}" Height="80" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+                </StackPanel>
+
+                <!-- Enrollment Section (Optional for New Students) -->
+                <StackPanel Grid.Row="6" Grid.ColumnSpan="3" Margin="0,10,0,0">
+                    <Separator Background="#EEEEEE" Margin="0,0,0,20"/>
+                    <TextBlock Text="📝 بيانات الدورة والاشتراك (اختياري)" Foreground="#059669" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
+                    
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="20"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Course Selection -->
+                        <StackPanel Grid.Column="0" Grid.Row="0">
+                            <TextBlock Text="اختر الدورة التدريبية"/>
+                            <ComboBox ItemsSource="{Binding AvailableCourses}" 
+                                      SelectedItem="{Binding SelectedCourse}" 
+                                      DisplayMemberPath="Name"
+                                      Height="40" Background="White" BorderBrush="#E0E0E0" BorderThickness="1"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Grid.Row="0">
+                            <TextBlock Text="السعر المتفق عليه"/>
+                            <TextBox Text="{Binding TotalAgreedPrice, UpdateSourceTrigger=PropertyChanged}" FontWeight="Bold"/>
+                        </StackPanel>
+
+                        <!-- Row 1: Mokaddem & DownPaymentDueDate -->
+                        <Border Grid.Column="0" Grid.Row="1" Background="#F0FDF4" Margin="0,5,0,15" Padding="10,8" CornerRadius="8" BorderBrush="#DCFCE7" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="💰 المقدم المدفوع حالياً" Foreground="#166534" FontSize="11" FontWeight="Bold"/>
+                                <Grid Margin="0,5,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="130"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Text="{Binding DownPayment, UpdateSourceTrigger=PropertyChanged}" 
+                                             FontSize="16" FontWeight="Bold" Foreground="#059669"
+                                             Background="Transparent" BorderThickness="0" Margin="0" Padding="0"/>
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding PaymentMethodOptions}" 
+                                              SelectedValue="{Binding DownPaymentMethod}" 
+                                              SelectedValuePath="Key" 
+                                              DisplayMemberPath="Value"
+                                              Height="32" BorderThickness="1" BorderBrush="#059669" 
+                                              Background="White" VerticalContentAlignment="Center"
+                                              FontSize="12" FontWeight="SemiBold">
+                                        <ComboBox.Resources>
+                                            <Style TargetType="Border">
+                                                <Setter Property="CornerRadius" Value="6"/>
+                                            </Style>
+                                        </ComboBox.Resources>
+                                    </ComboBox>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Grid.Column="2" Grid.Row="1">
+                             <TextBlock Text="تاريخ استحقاق المقدم" Foreground="#059669"/>
+                             <DatePicker SelectedDate="{Binding DownPaymentDueDate}" Height="40" VerticalContentAlignment="Center"/>
+                        </StackPanel>
+
+                        <!-- Row 2: Installments & First Installment Date -->
+                        <StackPanel Grid.Column="0" Grid.Row="2" Margin="0,5,0,15">
+                            <TextBlock Text="عدد الأقساط"/>
+                            <TextBox Text="{Binding NumberOfInstallments, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Text="قسط متبقي (بعد المقدم)" Foreground="#9CA3AF" FontSize="10" HorizontalAlignment="Center" Margin="0,-12,0,10"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Grid.Row="2" Margin="0,5,0,15">
+                             <TextBlock Text="تاريخ أول قسط (بعد المقدم)"/>
+                             <DatePicker SelectedDate="{Binding FirstInstallmentDate}" Height="40" VerticalContentAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+
+            </Grid>
+
+            <!-- Actions (Aligned Left for 'End' of form in RTL) -->
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,20,0,0">
+                <Button Content="إلغاء" Command="{Binding CancelCommand}" Width="100" Margin="0,0,10,0" Padding="8" 
+                        Background="Transparent" BorderThickness="1" BorderBrush="{DynamicResource BorderLight}"/>
+                
+                <Button Content="حفظ الطالب" Command="{Binding SaveCommand}" Width="120" Padding="8" 
+                        Background="{DynamicResource AccentColor}" Foreground="White" FontWeight="Bold" BorderThickness="0">
+                    <Button.Resources>
+                        <Style TargetType="Border">
+                            <Setter Property="CornerRadius" Value="4"/>
+                        </Style>
+                    </Button.Resources>
+                </Button>
+            </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Border>
+</UserControl>
